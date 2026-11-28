@@ -1,4 +1,27 @@
 # Chess
+
+A desktop chess game in Java: play against a friend or the computer, with
+move highlighting, a timer, themes and saved games you can replay.
+
+The game was originally written by Dennis Krasnov
+(https://github.com/Dennis-Krasnov/Chess). We are giving its code a
+cleaner design, one small step at a time, while keeping the game exactly
+as it plays today. Every step is checked by tests.
+
+Made by Hamza Taaloucht and Yahya Talib.
+
+## Working on it together
+
+- Each change lives on its own branch and comes in through a pull request.
+- One of us writes it, the other reviews and merges it.
+- Commits are small, and each one builds and passes the tests.
+- After big changes we play through docs/manual-checklist.md.
+
+---
+
+# Original README
+
+# Chess
 The game chess I wrote for a school project when I was in grade 10. Features parallelism, game theory, serializing game state, and more.
 
 ### How to run
