@@ -1,5 +1,7 @@
 # Chess
 
+![CI](https://github.com/hamzataaloucht/chess-refactoring/actions/workflows/ci.yml/badge.svg)
+
 A desktop chess game in Java: play against a friend or the computer, with
 move highlighting, a timer, themes and saved games you can replay.
 
