@@ -17,6 +17,13 @@ Made by Hamza Taaloucht and Yahya Talib.
 - Commits are small, and each one builds and passes the tests.
 - After big changes we play through docs/manual-checklist.md.
 
+## Run it
+
+You need Java 17 and Maven.
+
+    mvn package
+    java -jar target/chess-refactoring-1.0.jar
+
 ---
 
 # Original README
