@@ -18,3 +18,13 @@ jobs:
           cache: maven
       - name: Build and test
         run: mvn -B verify
+      - name: Show test coverage           # line coverage, shown on the run's summary page
+        run: |
+          awk -F, 'NR>1 { missed += $8; covered += $9 }
+            END { printf "Line coverage: %.1f%%\n", 100 * covered / (missed + covered) }' \
+            target/site/jacoco/jacoco.csv >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload coverage report       # full HTML report, downloadable from the run page
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: target/site/jacoco/
