@@ -8,3 +8,12 @@ target/
 
 # macOS
 .DS_Store
+
+# LaTeX build files
+*.aux
+*.log
+*.toc
+*.out
+*.fls
+*.fdb_latexmk
+docs/report/main.pdf
