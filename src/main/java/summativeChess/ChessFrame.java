@@ -319,6 +319,7 @@ public class ChessFrame extends JFrame implements ActionListener {
 		// Play splash screen before start (useless but looks cool)
 		splashScreen();
 
+		Board.getBoard().addListener(soundPlayer);
 		setVisible(true);
 
 	}
