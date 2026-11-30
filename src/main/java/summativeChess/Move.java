@@ -5,13 +5,6 @@ public class Move {
 	// Type in score format for a move that can't be executed
 	public static final int INVALID_MOVE_SCORE = Integer.MIN_VALUE;
 
-	// Every type of moves
-	public static final int ALL_POSSIBILITIES = 100;
-	// Only valid type of moves
-	public static final int VALID_MOVES = 101;
-	// Only attackable type of moves
-	public static final int ATTACKABLE_SQUARES = 102;
-
 	// Figure that is moved
 	private Figure figure;
 	// Figure that is eaten (optional)
