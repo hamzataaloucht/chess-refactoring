@@ -322,6 +322,7 @@ public class ChessFrame extends JFrame implements ActionListener {
 
 		Board.getBoard().addListener(soundPlayer);
 		Board.getBoard().addListener(new WindowGameListener());
+		Board.getBoard().setPromotionHandler(new DialogPromotionHandler(Board.getBoard()));
 		setVisible(true);
 
 	}

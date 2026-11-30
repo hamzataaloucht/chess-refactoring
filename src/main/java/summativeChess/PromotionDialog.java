@@ -12,23 +12,23 @@ import javax.swing.JDialog;
 import javax.swing.JPanel;
 
 public class PromotionDialog extends JDialog implements ActionListener {
-	// Location of move
-   private Square location;
-   // Instance of each figure - one of them will be inserted
-   private Rook   rook   = new Rook( Board.getBoard().isWhiteMove() );
-   private Bishop bishop = new Bishop( Board.getBoard().isWhiteMove() );
-   private Knight knight = new Knight( Board.getBoard().isWhiteMove() );
-   private Queen  queen  = new Queen( Board.getBoard().isWhiteMove() );
+   private final Square location;
+   private final Rook rook;
+   private final Bishop bishop;
+   private final Knight knight;
+   private final Queen queen;
 
    public PromotionDialog( Square location ) {
-	   // Creating promotion dialog
-      if(Board.getBoard().isWhiteMove()) {
-         setTitle( "Promotion for " + Board.getBoard().getWhitePlayer().getName() + " - Choose a figure" );
-      }
-      else {
-         setTitle( "Promotion for " + Board.getBoard().getBlackPlayer().getName() + " - Choose a figure" );
-      }
-      
+      this( location, Board.getBoard().isWhiteMove(), currentPlayerName() );
+   }
+
+   PromotionDialog( Square location, boolean white, String playerName ) {
+      setTitle( "Promotion for " + playerName + " - Choose a figure" );
+      rook = new Rook( white );
+      bishop = new Bishop( white );
+      knight = new Knight( white );
+      queen = new Queen( white );
+
       this.location = location;
       JPanel pane = (JPanel)getContentPane();
       pane.setBorder( BorderFactory.createEmptyBorder( 10, 10, 10, 10 ) );
@@ -75,6 +75,11 @@ public class PromotionDialog extends JDialog implements ActionListener {
       pack();
       setVisible( true );
       
+   }
+
+   private static String currentPlayerName() {
+      Board board = Board.getBoard();
+      return (board.isWhiteMove() ? board.getWhitePlayer() : board.getBlackPlayer()).getName();
    }
 
    @Override
