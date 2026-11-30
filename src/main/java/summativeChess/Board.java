@@ -51,6 +51,11 @@ public class Board {
 	// Is end of game
 	public boolean endOfGame = false;
 
+	// Objects that want to know what happens in the game (Observer pattern)
+	private final List<GameListener> listeners = new ArrayList<GameListener>();
+	// Decides which piece a promoted pawn becomes; a queen unless the UI sets another handler
+	private PromotionHandler promotionHandler = (square, white) -> square.setFigure(new Queen(white));
+
 	public Board() {
 		// Initializing player with default values
 		whitePlayer = new Player(1, "White pl.", -1, 00);
@@ -65,6 +70,18 @@ public class Board {
 				grid[h - 1][v - 1] = square;
 			}
 		}
+	}
+
+	public void addListener(GameListener listener) {
+		listeners.add(listener);
+	}
+
+	public void removeListener(GameListener listener) {
+		listeners.remove(listener);
+	}
+
+	public void setPromotionHandler(PromotionHandler promotionHandler) {
+		this.promotionHandler = promotionHandler;
 	}
 
 	public void addToTurn(int turn) {
