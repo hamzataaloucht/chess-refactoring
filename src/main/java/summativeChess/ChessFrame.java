@@ -24,19 +24,11 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
-import java.util.Hashtable;
 
-import javax.sound.sampled.AudioInputStream;
-import javax.sound.sampled.AudioSystem;
-import javax.sound.sampled.Clip;
 import javax.swing.AbstractButton;
 import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
 import javax.swing.ImageIcon;
-import javax.swing.JButton;
-import javax.swing.JCheckBox;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JFileChooser;
@@ -50,14 +42,9 @@ import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 import javax.swing.JRadioButton;
 import javax.swing.JScrollPane;
-import javax.swing.JSeparator;
-import javax.swing.JSlider;
-import javax.swing.JSpinner;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.JWindow;
-import javax.swing.SpinnerModel;
-import javax.swing.SpinnerNumberModel;
 import javax.swing.Timer;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -104,50 +91,15 @@ public class ChessFrame extends JFrame implements ActionListener {
 	private JLabel player1TimerLabel;
 	// The time and or name of the black player
 	private JLabel player2TimerLabel;
-	// Input for white player's name
-	private JTextField whiteNameField;
-	// Input for black player's name
-	private JTextField blackNameField;
-	// Input spinner specifying how long each timer should be
-	private JSpinner timerSpinner;
-
-	// Difficulty section for white player in new side panel
-	private JPanel whitePlayerDifficultyPane;
-	// Difficulty section for black player in new side panel
-	private JPanel blackPlayerDifficultyPane;
-	// Difficulty input for white CPU
-	private JSlider whiteDifficultySlider;
-	// Difficulty input for white CPU
-	private JSlider blackDifficultySlider;
+	private final NewGamePanel newGamePanel;
 
 	// Replay that plays out turns
 	private Replay replayRunner;
 
-	// Sound clip for moving
-	private Clip moveSound = openClip("move");
-
-	// Sound clip for eating
-	private Clip biteSound = openClip("bite");
-
-	// Sound clip for checkmate
-	private Clip checkmateSound = openClip("tadaa");
-
-	// Sound clip for check
-	private Clip checkSound = openClip("alarm");
-
-	// Sound clip for stalemate
-	private Clip stalemateSound = openClip("trombone");
-
-	// Sound clip for castling
-	private Clip castlingSound = openClip("castle");
+	private final SoundPlayer soundPlayer = new SoundPlayer();
 
 	// Thread that runs the replay
 	private Thread replayThread;
-
-	// Is white player an AI input
-	private JCheckBox whiteAiCheck;
-	// Is black player an AI input
-	private JCheckBox blackAiCheck;
 
 	// Instance of SettingsFrame
 	private SettingsFrame settings;
@@ -349,162 +301,8 @@ public class ChessFrame extends JFrame implements ActionListener {
 
 		sidePanel.add(inGamePanel, "InGame");
 
-		// Create game sidepanel
-
-		JPanel buttonPane = new JPanel();
-		buttonPane.setLayout(new GridLayout(1, 2, 5, 0));
-
-		JButton startButton = new JButton("Start");
-		startButton.addActionListener(this);
-		buttonPane.add(startButton);
-
-		JButton cancelButton = new JButton("Cancel");
-		cancelButton.addActionListener(this);
-		cancelButton.setBackground(Color.LIGHT_GRAY);
-		buttonPane.add(cancelButton);
-
-		JLabel whiteNameLabel = new JLabel("White Player");
-
-		whiteNameField = new JTextField("White pl.");
-		whiteNameField.addActionListener(this);
-
-		JLabel blackNameLabel = new JLabel("Black Player");
-
-		blackNameField = new JTextField("Black CPU");
-		blackNameField.setEnabled(false);
-		blackNameField.addActionListener(this);
-
-		JLabel whiteDifficultyLabel = new JLabel("Difficulty");
-
-		Hashtable labelTable = new Hashtable();
-		labelTable.put(0, new JLabel("Passive"));
-		labelTable.put(1, new JLabel("Aggressive"));
-		labelTable.put(2, new JLabel("Easy"));
-		labelTable.put(3, new JLabel("Medium"));
-
-		whiteDifficultySlider = new JSlider(JSlider.VERTICAL, 0, 3, 1);
-		whiteDifficultySlider.setPreferredSize(new Dimension(20, 80));
-		whiteDifficultySlider.setMajorTickSpacing(1);
-		whiteDifficultySlider.setSnapToTicks(true);
-		whiteDifficultySlider.setPaintTicks(true);
-		whiteDifficultySlider.setPaintLabels(true);
-		whiteDifficultySlider.setLabelTable(labelTable);
-		whiteDifficultySlider.setEnabled(false);
-
-		JLabel blackDifficultyLabel = new JLabel("Difficulty");
-
-		blackDifficultySlider = new JSlider(JSlider.VERTICAL, 0, 3, 1);
-		blackDifficultySlider.setPreferredSize(new Dimension(20, 80));
-		blackDifficultySlider.setMajorTickSpacing(1);
-		blackDifficultySlider.setSnapToTicks(true);
-		blackDifficultySlider.setPaintTicks(true);
-		blackDifficultySlider.setPaintLabels(true);
-		blackDifficultySlider.setLabelTable(labelTable);
-
-		JPanel timerSpinnerPane = new JPanel();
-		timerSpinnerPane.setLayout(new GridLayout(2, 2));
-
-		JLabel timerLabel = new JLabel("Timer");
-		timerSpinnerPane.add(timerLabel);
-
-		SpinnerModel timerSpinnerModel = new SpinnerNumberModel(0, 0, 60, 1);
-		timerSpinner = new JSpinner(timerSpinnerModel);
-
-		timerSpinnerPane.add(timerSpinner);
-
-		JLabel emptyTimerLabel = new JLabel("");
-		timerSpinnerPane.add(emptyTimerLabel);
-
-		JLabel timerDisableLabel = new JLabel("(0 to disable)");
-		timerDisableLabel.setHorizontalAlignment(JLabel.HORIZONTAL);
-		timerSpinnerPane.add(timerDisableLabel);
-
-		JLabel whiteAiCheckLabel = new JLabel("White CPU");
-
-		whiteAiCheck = new JCheckBox(" ");
-		whiteAiCheck.setFocusPainted(false);
-		whiteAiCheck.addActionListener(this);
-
-		JLabel blackAiCheckLabel = new JLabel("Black CPU");
-
-		blackAiCheck = new JCheckBox("  ");
-		blackAiCheck.setFocusPainted(false);
-		blackAiCheck.setSelected(true);
-		blackAiCheck.addActionListener(this);
-
-		// Putting the elements together for new game side panel
-		// Rigid areas are for spaces in between some elements
-
-		JPanel gamePane = new JPanel();
-		gamePane.setLayout(new BorderLayout());
-
-		JPanel toTopPane = new JPanel();
-		toTopPane.setLayout(new BoxLayout(toTopPane, BoxLayout.PAGE_AXIS));
-
-		toTopPane.add(Box.createRigidArea(new Dimension(0, 50)));
-		toTopPane.add(new JSeparator());
-		toTopPane.add(Box.createRigidArea(new Dimension(0, 10)));
-
-		toTopPane.add(Box.createRigidArea(new Dimension(0, 10)));
-
-		JPanel whitePlayerBase = new JPanel();
-		whitePlayerBase.setLayout(new GridLayout(2, 2, 0, 5));
-
-		whitePlayerBase.add(whiteNameLabel);
-		whitePlayerBase.add(whiteNameField);
-
-		whitePlayerBase.add(whiteAiCheckLabel);
-		whitePlayerBase.add(whiteAiCheck);
-
-		toTopPane.add(whitePlayerBase);
-
-		whitePlayerDifficultyPane = new JPanel();
-		whitePlayerDifficultyPane.setLayout(new GridLayout(1, 2));
-
-		whitePlayerDifficultyPane.add(whiteDifficultyLabel);
-		whitePlayerDifficultyPane.add(whiteDifficultySlider);
-
-		toTopPane.add(Box.createRigidArea(new Dimension(0, 10)));
-
-		toTopPane.add(whitePlayerDifficultyPane);
-
-		toTopPane.add(Box.createRigidArea(new Dimension(0, 10)));
-
-		toTopPane.add(new JSeparator());
-
-		toTopPane.add(Box.createRigidArea(new Dimension(0, 10)));
-
-		JPanel blackPlayerBase = new JPanel();
-		blackPlayerBase.setLayout(new GridLayout(2, 2, 0, 5));
-
-		blackPlayerBase.add(blackNameLabel);
-		blackPlayerBase.add(blackNameField);
-
-		blackPlayerBase.add(blackAiCheckLabel);
-		blackPlayerBase.add(blackAiCheck);
-
-		toTopPane.add(blackPlayerBase);
-
-		blackPlayerDifficultyPane = new JPanel();
-		blackPlayerDifficultyPane.setLayout(new GridLayout(1, 2));
-
-		blackPlayerDifficultyPane.add(blackDifficultyLabel);
-		blackPlayerDifficultyPane.add(blackDifficultySlider);
-
-		toTopPane.add(blackPlayerDifficultyPane);
-
-		toTopPane.add(Box.createRigidArea(new Dimension(0, 10)));
-
-		toTopPane.add(new JSeparator());
-
-		toTopPane.add(Box.createRigidArea(new Dimension(0, 10)));
-
-		toTopPane.add(timerSpinnerPane);
-
-		gamePane.add(toTopPane, BorderLayout.NORTH);
-		gamePane.add(buttonPane, BorderLayout.SOUTH);
-
-		sidePanel.add(gamePane, "NewGame");
+		newGamePanel = new NewGamePanel(this);
+		sidePanel.add(newGamePanel, "NewGame");
 
 		pane.add(sidePanel, BorderLayout.EAST);
 		updateCursor();
@@ -652,16 +450,16 @@ public class ChessFrame extends JFrame implements ActionListener {
 			}
 		} else if (action.equals("Start")) {
 			// Starts the game with the specified user input
-			if (whiteNameField.getText().trim().length() > 10) {
+			if (newGamePanel.getWhiteName().length() > 10) {
 				JOptionPane.showMessageDialog(chessGame, "White's name must not exceed 10 characters",
 						"Name over 10 characters", JOptionPane.PLAIN_MESSAGE);
-			} else if (whiteNameField.getText().trim().length() == 0) {
+			} else if (newGamePanel.getWhiteName().length() == 0) {
 				JOptionPane.showMessageDialog(chessGame, "White's name must not be empty", "Name has no characters",
 						JOptionPane.PLAIN_MESSAGE);
-			} else if (blackNameField.getText().trim().length() > 10) {
+			} else if (newGamePanel.getBlackName().length() > 10) {
 				JOptionPane.showMessageDialog(chessGame, "Black's name must not exceed 10 characters",
 						"Name over 10 characters", JOptionPane.PLAIN_MESSAGE);
-			} else if (blackNameField.getText().trim().length() == 0) {
+			} else if (newGamePanel.getBlackName().length() == 0) {
 				JOptionPane.showMessageDialog(chessGame, "Black's name must not be empty", "Name has no characters",
 						JOptionPane.PLAIN_MESSAGE);
 			} else {
@@ -675,12 +473,12 @@ public class ChessFrame extends JFrame implements ActionListener {
 				SettingsFrame.resetOptions();
 				replayRunner = null;
 
-				if ((int) timerSpinner.getValue() == 0) {
+				if (newGamePanel.getTimerMinutes() == 0) {
 					Board.getBoard().getWhitePlayer().setMinutes(-1);
 					Board.getBoard().getBlackPlayer().setMinutes(-1);
 				} else {
-					Board.getBoard().getWhitePlayer().setMinutes((int) timerSpinner.getValue());
-					Board.getBoard().getBlackPlayer().setMinutes((int) timerSpinner.getValue());
+					Board.getBoard().getWhitePlayer().setMinutes(newGamePanel.getTimerMinutes());
+					Board.getBoard().getBlackPlayer().setMinutes(newGamePanel.getTimerMinutes());
 				}
 				timer.restart();
 				Board.getBoard().clearHistoryArray();
@@ -688,17 +486,17 @@ public class ChessFrame extends JFrame implements ActionListener {
 				Board.getBoard().getWhitePlayer().setSeconds(00);
 				Board.getBoard().getBlackPlayer().setSeconds(00);
 
-				Board.getBoard().getWhitePlayer().setName(whiteNameField.getText().trim());
-				Board.getBoard().getBlackPlayer().setName(blackNameField.getText().trim());
+				Board.getBoard().getWhitePlayer().setName(newGamePanel.getWhiteName());
+				Board.getBoard().getBlackPlayer().setName(newGamePanel.getBlackName());
 
-				Board.getBoard().setWhiteAI(whiteAiCheck.isSelected());
-				Board.getBoard().setBlackAI(blackAiCheck.isSelected());
+				Board.getBoard().setWhiteAI(newGamePanel.isWhiteCpu());
+				Board.getBoard().setBlackAI(newGamePanel.isBlackCpu());
 
 				if (Board.getBoard().isWhiteAI()) {
-					Board.getBoard().getWhitePlayer().setDifficulty(whiteDifficultySlider.getValue());
+					Board.getBoard().getWhitePlayer().setDifficulty(newGamePanel.getWhiteDifficulty());
 				}
 				if (Board.getBoard().isBlackAI()) {
-					Board.getBoard().getBlackPlayer().setDifficulty(blackDifficultySlider.getValue());
+					Board.getBoard().getBlackPlayer().setDifficulty(newGamePanel.getBlackDifficulty());
 				}
 
 				player1TimerLabel.setText(Board.getBoard().getWhitePlayer().getName());
@@ -747,30 +545,6 @@ public class ChessFrame extends JFrame implements ActionListener {
 			Square square = btn.getSquare();
 			square.onClick(); // Update game data
 			updateBoard();
-		} else if (e.getSource() instanceof JCheckBox) {
-			// If one of the AI check boxes have been touched, will change
-			// elements
-			if (action.equals(" ")) {
-				if (((JCheckBox) e.getSource()).isSelected()) {
-					whiteNameField.setText("White CPU");
-					whiteDifficultySlider.setEnabled(true);
-					whiteNameField.setEnabled(false);
-				} else {
-					whiteNameField.setText("White pl.");
-					whiteDifficultySlider.setEnabled(false);
-					whiteNameField.setEnabled(true);
-				}
-			} else if (action.equals("  ")) {
-				if (((JCheckBox) e.getSource()).isSelected()) {
-					blackNameField.setText("Black CPU");
-					blackDifficultySlider.setEnabled(true);
-					blackNameField.setEnabled(false);
-				} else {
-					blackNameField.setText("Black pl.");
-					blackDifficultySlider.setEnabled(false);
-					blackNameField.setEnabled(true);
-				}
-			}
 		}
 	}
 
@@ -787,55 +561,28 @@ public class ChessFrame extends JFrame implements ActionListener {
 		return boardPanel;
 	}
 
-	/**
-	 * Opens select audio clip from folder Dependency: AudioSystem, Clip,
-	 * AudioInputStream, Exception Date created: 4 January 2015 Last modified: 4
-	 * January 2016
-	 * 
-	 * @author Dennis Krasnov @param name what file is called @return Clip
-	 *         opened clip @throws will notify if something breaks
-	 */
-	public Clip openClip(String name) {
-		AudioInputStream audioInputStream;
-		Clip clip = null;
-		try {
-			audioInputStream = AudioSystem.getAudioInputStream(getClass().getResource(name + ".wav"));
-			clip = AudioSystem.getClip();
-			clip.open(audioInputStream);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return clip;
-	}
-
 	public void playBiteSound() {
-		biteSound.setFramePosition(0);
-		biteSound.start();
+		soundPlayer.playBiteSound();
 	}
 
 	public void playCheckmateSound() {
-		checkmateSound.setFramePosition(0);
-		checkmateSound.start();
+		soundPlayer.playCheckmateSound();
 	}
 
 	public void playMoveSound() {
-		moveSound.setFramePosition(0);
-		moveSound.start();
+		soundPlayer.playMoveSound();
 	}
 
 	public void playCheckSound() {
-		checkSound.setFramePosition(0);
-		checkSound.start();
+		soundPlayer.playCheckSound();
 	}
 
 	public void playStalemateSound() {
-		stalemateSound.setFramePosition(0);
-		stalemateSound.start();
+		soundPlayer.playStalemateSound();
 	}
-	
+
 	public void playCastleSound() {
-		castlingSound.setFramePosition(0);
-		castlingSound.start();
+		soundPlayer.playCastleSound();
 	}
 
 	/**
@@ -852,13 +599,13 @@ public class ChessFrame extends JFrame implements ActionListener {
 		Player player1 = Board.getBoard().getWhitePlayer();
 		// Black player
 		Player player2 = Board.getBoard().getBlackPlayer();
-		if (timerSpinner != null) {
-			if ((int) timerSpinner.getValue() == 0) {
+		if (newGamePanel != null) {
+			if (newGamePanel.getTimerMinutes() == 0) {
 				Board.getBoard().getWhitePlayer().setMinutes(-1);
 				Board.getBoard().getBlackPlayer().setMinutes(-1);
 			} else {
-				Board.getBoard().getWhitePlayer().setMinutes((int) timerSpinner.getValue());
-				Board.getBoard().getBlackPlayer().setMinutes((int) timerSpinner.getValue());
+				Board.getBoard().getWhitePlayer().setMinutes(newGamePanel.getTimerMinutes());
+				Board.getBoard().getBlackPlayer().setMinutes(newGamePanel.getTimerMinutes());
 			}
 		} else {
 			Board.getBoard().getWhitePlayer().setMinutes(-1);
