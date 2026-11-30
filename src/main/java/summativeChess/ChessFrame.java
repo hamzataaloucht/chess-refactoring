@@ -26,9 +26,6 @@ import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.Hashtable;
 
-import javax.sound.sampled.AudioInputStream;
-import javax.sound.sampled.AudioSystem;
-import javax.sound.sampled.Clip;
 import javax.swing.AbstractButton;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -123,23 +120,7 @@ public class ChessFrame extends JFrame implements ActionListener {
 	// Replay that plays out turns
 	private Replay replayRunner;
 
-	// Sound clip for moving
-	private Clip moveSound = openClip("move");
-
-	// Sound clip for eating
-	private Clip biteSound = openClip("bite");
-
-	// Sound clip for checkmate
-	private Clip checkmateSound = openClip("tadaa");
-
-	// Sound clip for check
-	private Clip checkSound = openClip("alarm");
-
-	// Sound clip for stalemate
-	private Clip stalemateSound = openClip("trombone");
-
-	// Sound clip for castling
-	private Clip castlingSound = openClip("castle");
+	private final SoundPlayer soundPlayer = new SoundPlayer();
 
 	// Thread that runs the replay
 	private Thread replayThread;
@@ -787,55 +768,28 @@ public class ChessFrame extends JFrame implements ActionListener {
 		return boardPanel;
 	}
 
-	/**
-	 * Opens select audio clip from folder Dependency: AudioSystem, Clip,
-	 * AudioInputStream, Exception Date created: 4 January 2015 Last modified: 4
-	 * January 2016
-	 * 
-	 * @author Dennis Krasnov @param name what file is called @return Clip
-	 *         opened clip @throws will notify if something breaks
-	 */
-	public Clip openClip(String name) {
-		AudioInputStream audioInputStream;
-		Clip clip = null;
-		try {
-			audioInputStream = AudioSystem.getAudioInputStream(getClass().getResource(name + ".wav"));
-			clip = AudioSystem.getClip();
-			clip.open(audioInputStream);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return clip;
-	}
-
 	public void playBiteSound() {
-		biteSound.setFramePosition(0);
-		biteSound.start();
+		soundPlayer.playBiteSound();
 	}
 
 	public void playCheckmateSound() {
-		checkmateSound.setFramePosition(0);
-		checkmateSound.start();
+		soundPlayer.playCheckmateSound();
 	}
 
 	public void playMoveSound() {
-		moveSound.setFramePosition(0);
-		moveSound.start();
+		soundPlayer.playMoveSound();
 	}
 
 	public void playCheckSound() {
-		checkSound.setFramePosition(0);
-		checkSound.start();
+		soundPlayer.playCheckSound();
 	}
 
 	public void playStalemateSound() {
-		stalemateSound.setFramePosition(0);
-		stalemateSound.start();
+		soundPlayer.playStalemateSound();
 	}
-	
+
 	public void playCastleSound() {
-		castlingSound.setFramePosition(0);
-		castlingSound.start();
+		soundPlayer.playCastleSound();
 	}
 
 	/**
