@@ -1066,8 +1066,8 @@ public class ChessFrame extends JFrame implements ActionListener {
 				if (((SquareButton) c).getSquare().getFigure() != null && ((SquareButton) c).getSquare().getFigure()
 						.isWhiteFigure() == Board.getBoard().isWhiteMove()) {
 					if (Board.getBoard().getSelectedSquare() == null
-							&& ((SquareButton) c).getSquare().getFigure().getAllMoves(Move.VALID_MOVES) != null
-							&& ((SquareButton) c).getSquare().getFigure().getAllMoves(Move.VALID_MOVES).size() > 0) {
+							&& ((SquareButton) c).getSquare().getFigure().getAllMoves(MoveFilter.VALID_MOVES) != null
+							&& ((SquareButton) c).getSquare().getFigure().getAllMoves(MoveFilter.VALID_MOVES).size() > 0) {
 						if (SettingsFrame.isShowHighlight()) {
 							if (((SquareButton) c).getSquare().isBlack()) {
 								c.setBackground(BLACK_SQUARE_HASMOVES); // Dark

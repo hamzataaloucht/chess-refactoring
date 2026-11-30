@@ -168,8 +168,8 @@ public class Board {
 			for (int v = 0; v < 8; v++) {
 				Figure piece = grid[h][v].getFigure();
 				if (piece != null && piece.isWhiteFigure() != victimIsWhite
-						&& piece.getAllMoves(Move.ATTACKABLE_SQUARES) != null) {
-					enemyMoves.addAll(piece.getAllMoves(Move.ATTACKABLE_SQUARES));
+						&& piece.getAllMoves(MoveFilter.ATTACKABLE_SQUARES) != null) {
+					enemyMoves.addAll(piece.getAllMoves(MoveFilter.ATTACKABLE_SQUARES));
 				}
 			}
 		}
@@ -207,12 +207,12 @@ public class Board {
 		// Set new figure location
 		move.getDestination().setFigure(move.getFigure());
 		// Check for castle left
-		if (move.getTypeOfTurn() == Move.CASTLE_LEFT) {
+		if (move.getTypeOfTurn() == MoveType.CASTLE_LEFT) {
 			getNextSquare(move.getStart(), -1, 0).setFigure(getNextSquare(move.getStart(), -4, 0).getFigure());
 			getNextSquare(move.getStart(), -4, 0).setFigure(null);
 		}
 		// Check for castle right
-		if (move.getTypeOfTurn() == Move.CASTLE_RIGHT) {
+		if (move.getTypeOfTurn() == MoveType.CASTLE_RIGHT) {
 			getNextSquare(move.getStart(), 1, 0).setFigure(getNextSquare(move.getStart(), 3, 0).getFigure());
 			getNextSquare(move.getStart(), 3, 0).setFigure(null);
 		}
@@ -245,13 +245,13 @@ public class Board {
 				} else if (move.isStalemate()) { // Stalemate sound
 					// http://goo.gl/62D10
 					ChessFrame.getChessFrame().playStalemateSound();
-				} else if (move.getTypeOfTurn() == Move.CASTLE_LEFT || move.getTypeOfTurn() == Move.CASTLE_RIGHT) { // Castle sound
+				} else if (move.getTypeOfTurn() == MoveType.CASTLE_LEFT || move.getTypeOfTurn() == MoveType.CASTLE_RIGHT) { // Castle sound
 					// http://goo.gl/UzTVYB
 					ChessFrame.getChessFrame().playCastleSound();
-				} else if (move.getTypeOfTurn() == Move.MOVE) { // Move sound
+				} else if (move.getTypeOfTurn() == MoveType.MOVE) { // Move sound
 					// http://goo.gl/pCFq2A
 					ChessFrame.getChessFrame().playMoveSound();
-				} else if (move.getTypeOfTurn() == Move.ATTACK) { // Attack sound
+				} else if (move.getTypeOfTurn() == MoveType.ATTACK) { // Attack sound
 					// http://goo.gl/iMwosE
 					ChessFrame.getChessFrame().playBiteSound();
 				} else {
@@ -391,7 +391,7 @@ public class Board {
 		boolean isValid = true;
 
 		// Left castle
-		if (move.getTypeOfTurn() == Move.CASTLE_LEFT) {
+		if (move.getTypeOfTurn() == MoveType.CASTLE_LEFT) {
 			// Cannot castle out of check
 			if (isUnderAttack(move.getStart(), move.getFigure().isWhiteFigure())) {
 				return false;
@@ -403,7 +403,7 @@ public class Board {
 			}
 		}
 		// Right castle
-		if (move.getTypeOfTurn() == Move.CASTLE_RIGHT) {
+		if (move.getTypeOfTurn() == MoveType.CASTLE_RIGHT) {
 			// Cannot castle out of check
 			if (isUnderAttack(move.getStart(), move.getFigure().isWhiteFigure())) {
 				return false;
@@ -460,7 +460,7 @@ public class Board {
 					for (Square square : row) {
 						if (square.getFigure() != null && square.getFigure().isWhiteFigure() != whiteMove) {
 							square.getFigure().resetValidMoves();
-							List<Move> enemyFigureMoves = square.getFigure().getAllMoves(Move.VALID_MOVES);
+							List<Move> enemyFigureMoves = square.getFigure().getAllMoves(MoveFilter.VALID_MOVES);
 							if (enemyFigureMoves != null) {
 								enemyValidMoves.addAll(enemyFigureMoves);
 							}

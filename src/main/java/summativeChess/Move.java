@@ -5,24 +5,6 @@ public class Move {
 	// Type in score format for a move that can't be executed
 	public static final int INVALID_MOVE_SCORE = Integer.MIN_VALUE;
 
-	// Allied attack type of move
-	public static final int ALLIED_ATTACK = 0;
-	// Move type of move
-	public static final int MOVE = 1;
-	// Attack type of move
-	public static final int ATTACK = 2;
-	// Castling type of move
-	public static final int CASTLE_LEFT = 3;
-	// Castling type of move
-	public static final int CASTLE_RIGHT = 4;
-
-	// Every type of moves
-	public static final int ALL_POSSIBILITIES = 100;
-	// Only valid type of moves
-	public static final int VALID_MOVES = 101;
-	// Only attackable type of moves
-	public static final int ATTACKABLE_SQUARES = 102;
-
 	// Figure that is moved
 	private Figure figure;
 	// Figure that is eaten (optional)
@@ -35,9 +17,8 @@ public class Move {
 	private int turn;
 	// Colour of figure
 	private boolean white;
-	// The type of turn, use constants, 1: Move, 2: Attack, 3: Castling, 4: En
-	// passant
-	private int typeOfTurn = 0;
+	// The type of turn
+	private MoveType typeOfTurn = MoveType.ALLIED_ATTACK;
 	// Score for the turn, used for ai choice of turn
 	private int score;
 
@@ -64,20 +45,20 @@ public class Move {
 		if (destination.getFigure() != null) {
 			eatenFigure = destination.getFigure();
 			if (eatenFigure.isWhiteFigure() != figure.isWhiteFigure()) {
-				typeOfTurn = ATTACK;
+				typeOfTurn = MoveType.ATTACK;
 			} else {
-				typeOfTurn = ALLIED_ATTACK;
+				typeOfTurn = MoveType.ALLIED_ATTACK;
 			}
 		} else {
-			typeOfTurn = MOVE;
+			typeOfTurn = MoveType.MOVE;
 		}
 
 		// Setting type of attack for pawn
 		if (figure instanceof Pawn && start.getHPos() != destination.getHPos()) {
 			if (destination.getFigure() != null && destination.getFigure().isWhiteFigure() != figure.isWhiteFigure()) {
-				typeOfTurn = ATTACK;
+				typeOfTurn = MoveType.ATTACK;
 			} else {
-				typeOfTurn = ALLIED_ATTACK;
+				typeOfTurn = MoveType.ALLIED_ATTACK;
 			}
 		}
 
@@ -104,7 +85,7 @@ public class Move {
 
 		// Castling
 		if (line.length() >= dash + 4 && line.substring(dash - 1, dash + 4).equals("0-0-0")) {
-			typeOfTurn = CASTLE_LEFT;
+			typeOfTurn = MoveType.CASTLE_LEFT;
 			if(white) {
 				start = Board.getBoard().getSquare(5, 1);
 				destination = Board.getBoard().getSquare(3, 1);
@@ -114,7 +95,7 @@ public class Move {
 				destination = Board.getBoard().getSquare(3, 8);
 			}
 		} else if (line.substring(dash - 1, dash + 2).equals("0-0")) {
-			typeOfTurn = CASTLE_RIGHT;
+			typeOfTurn = MoveType.CASTLE_RIGHT;
 			if(white) {
 				start = Board.getBoard().getSquare(5, 1);
 				destination = Board.getBoard().getSquare(7, 1);
@@ -145,9 +126,9 @@ public class Move {
 		} else if (line.charAt(line.length() - 1) == '=') {
 			stalemate = true;
 		} else if (destination.getFigure() != null) {
-			typeOfTurn = ATTACK;
-		} else if (typeOfTurn != CASTLE_LEFT && typeOfTurn != CASTLE_RIGHT) {
-			typeOfTurn = MOVE;
+			typeOfTurn = MoveType.ATTACK;
+		} else if (typeOfTurn != MoveType.CASTLE_LEFT && typeOfTurn != MoveType.CASTLE_RIGHT) {
+			typeOfTurn = MoveType.MOVE;
 		}
 
 		// Setting figure, turn, eaten figure if any
@@ -182,7 +163,7 @@ public class Move {
 		return turn;
 	}
 
-	public int getTypeOfTurn() {
+	public MoveType getTypeOfTurn() {
 		return typeOfTurn;
 	}
 
@@ -233,7 +214,7 @@ public class Move {
 
 	}
 
-	public void setTypeOfTurn(int typeOfTurn) {
+	public void setTypeOfTurn(MoveType typeOfTurn) {
 		this.typeOfTurn = typeOfTurn;
 	}
 
@@ -257,7 +238,7 @@ public class Move {
 			moveText += ' ';
 		}
 
-		if (typeOfTurn == CASTLE_LEFT) {
+		if (typeOfTurn == MoveType.CASTLE_LEFT) {
 			// Castle left
 			if (white) {
 				moveText += turn + ": " + "0-0-0";
@@ -268,7 +249,7 @@ public class Move {
 				}
 				moveText += "  " + "0-0-0";
 			}
-		} else if (typeOfTurn == CASTLE_RIGHT) {
+		} else if (typeOfTurn == MoveType.CASTLE_RIGHT) {
 			// Castle right
 			if (white) {
 				moveText += turn + ": " + "0-0";

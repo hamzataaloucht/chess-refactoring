@@ -25,14 +25,14 @@ class CastlingTest extends BoardTestBase {
     void kingSideCastlingIsAllowed() {
         Move castle = moveTo(king, 7, 1);
         assertNotNull(castle);
-        assertEquals(Move.CASTLE_RIGHT, castle.getTypeOfTurn());
+        assertEquals(MoveType.CASTLE_RIGHT, castle.getTypeOfTurn());
     }
 
     @Test
     void queenSideCastlingIsAllowed() {
         Move castle = moveTo(king, 3, 1);
         assertNotNull(castle);
-        assertEquals(Move.CASTLE_LEFT, castle.getTypeOfTurn());
+        assertEquals(MoveType.CASTLE_LEFT, castle.getTypeOfTurn());
     }
 
     @Test
@@ -63,7 +63,7 @@ class CastlingTest extends BoardTestBase {
     }
 
     private Move moveTo(Figure figure, int h, int v) {
-        for (Move move : figure.getAllMoves(Move.VALID_MOVES)) {
+        for (Move move : figure.getAllMoves(MoveFilter.VALID_MOVES)) {
             if (move.getDestination() == board.getSquare(h, v)) {
                 return move;
             }

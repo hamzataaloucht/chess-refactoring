@@ -60,8 +60,8 @@ class SquareButton extends JButton {
 		} else if (selectedSquare != null && selectedSquare.getFigure() != null
 				&& (selectedSquare.getFigure() instanceof Figure)) {
 			boolean found = false;
-			for (Move move : selectedSquare.getFigure().getAllMoves(Move.VALID_MOVES)) {
-				if (!found && move.getDestination() == this.getSquare() && move.getTypeOfTurn() == Move.ATTACK) {
+			for (Move move : selectedSquare.getFigure().getAllMoves(MoveFilter.VALID_MOVES)) {
+				if (!found && move.getDestination() == this.getSquare() && move.getTypeOfTurn() == MoveType.ATTACK) {
 					found = true;
 				}
 			}
@@ -77,11 +77,11 @@ class SquareButton extends JButton {
 			}
 			found = false;
 			boolean castle = false;
-			for (Move move : selectedSquare.getFigure().getAllMoves(Move.VALID_MOVES)) {
-				if (!found && move.getDestination() == this.getSquare() && (move.getTypeOfTurn() == Move.MOVE
-						|| move.getTypeOfTurn() == Move.CASTLE_LEFT || move.getTypeOfTurn() == Move.CASTLE_RIGHT)) {
+			for (Move move : selectedSquare.getFigure().getAllMoves(MoveFilter.VALID_MOVES)) {
+				if (!found && move.getDestination() == this.getSquare() && (move.getTypeOfTurn() == MoveType.MOVE
+						|| move.getTypeOfTurn() == MoveType.CASTLE_LEFT || move.getTypeOfTurn() == MoveType.CASTLE_RIGHT)) {
 					found = true;
-					if(move.getTypeOfTurn() != Move.MOVE) {
+					if(move.getTypeOfTurn() != MoveType.MOVE) {
 						castle = true;
 					}
 				}

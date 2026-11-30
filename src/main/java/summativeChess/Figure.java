@@ -74,31 +74,27 @@ public abstract class Figure {
 	 * Date created: 10 November 2015 Last modified: 21 December 2015
 	 * 
 	 * @author Dennis Krasnov
-	 * @param type
+	 * @param filter
 	 *            which kind of moves to return
-	 * @return List<Move> moves of a certain type for a figure
-	 * @throws If
-	 *             an invalid type was given, null will be returned
+	 * @return List<Move> moves of a certain kind for a figure
 	 */
-	public List<Move> getAllMoves(int type) {
+	public List<Move> getAllMoves(MoveFilter filter) {
 		if (Board.getBoard().endOfGame) {
 			return null;
 		}
 		List<Move> posibilities = getAllPossibilities();
-		if (type == Move.ALL_POSSIBILITIES) {
+		switch (filter) {
+		case ALL_POSSIBILITIES:
 			return posibilities;
-		} else if (type == Move.VALID_MOVES) {
+		case VALID_MOVES:
 			// Caching valid moves, as this way it won't have to be recalcuated
 			// every time
 			if (validMoves == null) {
 				validMoves = extractValidMoves(posibilities);
 			}
 			return validMoves;
-		} else if (type == Move.ATTACKABLE_SQUARES) {
+		default: // ATTACKABLE_SQUARES
 			return extractAttackableSquares(posibilities);
-		} else {
-			System.out.println("Unknown type: " + type);
-			return null;
 		}
 	}
 
@@ -115,7 +111,7 @@ public abstract class Figure {
 	private List<Move> extractValidMoves(List<Move> allPossibilities) {
 		List<Move> valid = new ArrayList<Move>();
 		for (Move move : allPossibilities) {
-			if (move.getTypeOfTurn() != Move.ALLIED_ATTACK) {
+			if (move.getTypeOfTurn() != MoveType.ALLIED_ATTACK) {
 				if (Board.getBoard().isMoveValid(move)) {
 					move.setScore(score);
 					valid.add(move);
@@ -139,8 +135,8 @@ public abstract class Figure {
 	private List<Move> extractAttackableSquares(List<Move> allPossibilities) {
 		List<Move> attackable = new ArrayList<Move>();
 		for (Move move : allPossibilities) {
-			if (move.getTypeOfTurn() == Move.ATTACK || move.getTypeOfTurn() == Move.ALLIED_ATTACK
-					|| (move.getTypeOfTurn() == Move.MOVE && move.getFigure().getCode() != "P")) {
+			if (move.getTypeOfTurn() == MoveType.ATTACK || move.getTypeOfTurn() == MoveType.ALLIED_ATTACK
+					|| (move.getTypeOfTurn() == MoveType.MOVE && move.getFigure().getCode() != "P")) {
 				attackable.add(move);
 			}
 		}

@@ -45,7 +45,7 @@ abstract class BoardTestBase {
     }
 
     protected int legalMoveCount(Figure figure) {
-        List<Move> moves = figure.getAllMoves(Move.VALID_MOVES);
+        List<Move> moves = figure.getAllMoves(MoveFilter.VALID_MOVES);
         return moves == null ? 0 : moves.size();
     }
 }
