@@ -115,7 +115,7 @@ public abstract class Figure {
 	private List<Move> extractValidMoves(List<Move> allPossibilities) {
 		List<Move> valid = new ArrayList<Move>();
 		for (Move move : allPossibilities) {
-			if (move.getTypeOfTurn() != Move.ALLIED_ATTACK) {
+			if (move.getTypeOfTurn() != MoveType.ALLIED_ATTACK) {
 				if (Board.getBoard().isMoveValid(move)) {
 					move.setScore(score);
 					valid.add(move);
@@ -139,8 +139,8 @@ public abstract class Figure {
 	private List<Move> extractAttackableSquares(List<Move> allPossibilities) {
 		List<Move> attackable = new ArrayList<Move>();
 		for (Move move : allPossibilities) {
-			if (move.getTypeOfTurn() == Move.ATTACK || move.getTypeOfTurn() == Move.ALLIED_ATTACK
-					|| (move.getTypeOfTurn() == Move.MOVE && move.getFigure().getCode() != "P")) {
+			if (move.getTypeOfTurn() == MoveType.ATTACK || move.getTypeOfTurn() == MoveType.ALLIED_ATTACK
+					|| (move.getTypeOfTurn() == MoveType.MOVE && move.getFigure().getCode() != "P")) {
 				attackable.add(move);
 			}
 		}

@@ -37,7 +37,7 @@ public class King extends Figure {
 					// Adding if qualifies
 					Move castleLeftMove = new Move(this, currentSquare,
 							board.getNextSquare(currentSquare, -2, 0));
-					castleLeftMove.setTypeOfTurn(Move.CASTLE_LEFT);
+					castleLeftMove.setTypeOfTurn(MoveType.CASTLE_LEFT);
 					possibilities.add(castleLeftMove);
 				}
 
@@ -53,7 +53,7 @@ public class King extends Figure {
 					// Adding if qualifies
 					Move castleRightMove = new Move(this, currentSquare,
 							board.getNextSquare(currentSquare, 2, 0));
-					castleRightMove.setTypeOfTurn(Move.CASTLE_RIGHT);
+					castleRightMove.setTypeOfTurn(MoveType.CASTLE_RIGHT);
 					possibilities.add(castleRightMove);
 				}
 			}
