@@ -9,10 +9,6 @@ package summativeChess;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JOptionPane;
-
 public class Board {
 	// Letter representatives of the columns of the board
 	public static final char LETTERS[] = { ' ', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h' };
@@ -268,13 +264,13 @@ public class Board {
 		// Adds move to move history
 		getMoveHistory().add(move);
 
-		// Promotion dialog
+		// Promotion: the computer always takes a queen, a human is asked through the handler
 		if (move.isPromotion()) {
 			if ((whiteAI && whiteMove) || (blackAI && !whiteMove)) {
 				Queen queen = new Queen(whiteMove);
 				move.getDestination().setFigure(queen);
 			} else {
-				new PromotionDialog(move.getDestination());
+				promotionHandler.promote(move.getDestination(), whiteMove);
 			}
 		}
 
