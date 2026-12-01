@@ -598,30 +598,6 @@ public class ChessFrame extends JFrame implements ActionListener {
 		return boardPanel;
 	}
 
-	public void playBiteSound() {
-		soundPlayer.playBiteSound();
-	}
-
-	public void playCheckmateSound() {
-		soundPlayer.playCheckmateSound();
-	}
-
-	public void playMoveSound() {
-		soundPlayer.playMoveSound();
-	}
-
-	public void playCheckSound() {
-		soundPlayer.playCheckSound();
-	}
-
-	public void playStalemateSound() {
-		soundPlayer.playStalemateSound();
-	}
-
-	public void playCastleSound() {
-		soundPlayer.playCastleSound();
-	}
-
 	/**
 	 * Resets both player's timer, starts universal timer Dependency: Player,
 	 * Board Date created: 4 January 2015 Last modified: 4 January 2016
