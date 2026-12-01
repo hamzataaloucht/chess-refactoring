@@ -19,10 +19,6 @@ public class PromotionDialog extends JDialog implements ActionListener {
    private final Figure knight;
    private final Figure queen;
 
-   public PromotionDialog( Square location ) {
-      this( location, Board.getBoard().isWhiteMove(), currentPlayerName() );
-   }
-
    PromotionDialog( Square location, boolean white, String playerName ) {
       setTitle( "Promotion for " + playerName + " - Choose a figure" );
       rook = PieceFactory.create( PieceType.ROOK, white );
@@ -76,11 +72,6 @@ public class PromotionDialog extends JDialog implements ActionListener {
       pack();
       setVisible( true );
       
-   }
-
-   private static String currentPlayerName() {
-      Board board = Board.getBoard();
-      return (board.isWhiteMove() ? board.getWhitePlayer() : board.getBlackPlayer()).getName();
    }
 
    @Override

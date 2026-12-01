@@ -59,21 +59,15 @@ public class ChessFrame extends JFrame implements ActionListener {
 	// Background colour of black square that can move
 	private static final Color BLACK_SQUARE_HASMOVES = new Color(70, 131, 193);
 
-	// Instance of ChessFrame
-	private static ChessFrame chessGame;
+	private final Board board;
 
 	// Turn timer (optional)
-	private static Timer timer;
-
-	public static ChessFrame getChessFrame() {
-		return chessGame;
-	}
+	private Timer timer;
 
 	public static void main(String[] args) {
-
-		chessGame = new ChessFrame();
-
-		chessGame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		Board board = new Board();
+		ChessFrame frame = new ChessFrame(board);
+		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 	}
 
 	// Where the game is played
@@ -105,9 +99,10 @@ public class ChessFrame extends JFrame implements ActionListener {
 	// Instance of SettingsFrame
 	private SettingsFrame settings;
 
-	public ChessFrame() {
+	public ChessFrame(Board board) {
 		// Setting the title
 		super("Chess by Dennis Krasnov");
+		this.board = board;
 
 		JPanel pane = (JPanel) getContentPane();
 		JPanel leftPane = new JPanel();
@@ -178,8 +173,8 @@ public class ChessFrame extends JFrame implements ActionListener {
 
 		// Instance of the players
 
-		Player p1 = Board.getBoard().getWhitePlayer();
-		Player p2 = Board.getBoard().getBlackPlayer();
+		Player p1 = board.getWhitePlayer();
+		Player p2 = board.getBlackPlayer();
 
 		// Action that happens every second
 		ActionListener playerTaskPerformer = new ActionListener() {
@@ -189,7 +184,7 @@ public class ChessFrame extends JFrame implements ActionListener {
 					// Remove second
 					// If timer was enabled and minutes and seconds reach 0,
 					// other player wins
-					if (Board.getBoard().isWhiteMove()) {
+					if (board.isWhiteMove()) {
 						if (p1.getMinutes() > 0 || (p1.getMinutes() == 0 && p1.getSeconds() > 0)) {
 							if (p1.getSeconds() == 0 && p1.getMinutes() > 0) {
 								p1.setSeconds(60);
@@ -198,7 +193,7 @@ public class ChessFrame extends JFrame implements ActionListener {
 							p1.setSeconds(p1.getSeconds() - 1);
 						} else if (p1.getMinutes() == 0 && p1.getSeconds() == 0) {
 							timer.stop();
-							Board.getBoard().endOfGame = true;
+							board.setEndOfGame(true);
 							winner(false);
 						}
 						setTimerText();
@@ -211,7 +206,7 @@ public class ChessFrame extends JFrame implements ActionListener {
 							p2.setSeconds(p2.getSeconds() - 1);
 						} else if (p2.getMinutes() == 0 && p2.getSeconds() == 0) {
 							timer.stop();
-							Board.getBoard().endOfGame = true;
+							board.setEndOfGame(true);
 							winner(true);
 						}
 						setTimerText();
@@ -269,18 +264,16 @@ public class ChessFrame extends JFrame implements ActionListener {
 
 		screamer = new JTextField();
 		screamer.setFont(new Font("Monospaced", Font.BOLD, 20));
-		if (Board.getBoard() != null) {
-			// Ensures that when there gets added an extra digit, the units
-			// digit won't move
-			String spaces = "";
-			for (int i = 1; i >= Integer.toString(Board.getBoard().getTurn()).length(); i--) {
-				spaces += ' ';
-			}
-			if (Board.getBoard().isWhiteMove()) {
-				screamer.setText(spaces + Board.getBoard().getTurn() + ": White");
-			} else {
-				screamer.setText(spaces + Board.getBoard().getTurn() + ": Black");
-			}
+		// Ensures that when there gets added an extra digit, the units
+		// digit won't move
+		String spaces = "";
+		for (int i = 1; i >= Integer.toString(board.getTurn()).length(); i--) {
+			spaces += ' ';
+		}
+		if (board.isWhiteMove()) {
+			screamer.setText(spaces + board.getTurn() + ": White");
+		} else {
+			screamer.setText(spaces + board.getTurn() + ": Black");
 		}
 		screamer.setColumns(16);
 		screamer.setEditable(false);
@@ -320,9 +313,9 @@ public class ChessFrame extends JFrame implements ActionListener {
 		// Play splash screen before start (useless but looks cool)
 		splashScreen();
 
-		Board.getBoard().addListener(soundPlayer);
-		Board.getBoard().addListener(new WindowGameListener());
-		Board.getBoard().setPromotionHandler(new DialogPromotionHandler(Board.getBoard()));
+		board.addListener(soundPlayer);
+		board.addListener(new WindowGameListener());
+		board.setPromotionHandler(new DialogPromotionHandler(board));
 		setVisible(true);
 
 	}
@@ -375,18 +368,18 @@ public class ChessFrame extends JFrame implements ActionListener {
 			try {
 				// Write all parameters to be read by replay
 				PrintWriter writer = new PrintWriter(new BufferedWriter(new FileWriter(directory)));
-				writer.println(Board.getBoard().getWhitePlayer().getName());
-				writer.println(Board.getBoard().getBlackPlayer().getName());
-				writer.println(Board.getBoard().isWhiteAI());
-				writer.println(Board.getBoard().isBlackAI());
-				writer.println(Board.getBoard().getWhitePlayer().getMinutes());
-				writer.println(Board.getBoard().getWhitePlayer().getSeconds());
-				writer.println(Board.getBoard().getBlackPlayer().getMinutes());
-				writer.println(Board.getBoard().getBlackPlayer().getSeconds());
-				writer.println(Board.getBoard().getWhitePlayer().getDifficulty());
-				writer.println(Board.getBoard().getBlackPlayer().getDifficulty());
+				writer.println(board.getWhitePlayer().getName());
+				writer.println(board.getBlackPlayer().getName());
+				writer.println(board.isWhiteAI());
+				writer.println(board.isBlackAI());
+				writer.println(board.getWhitePlayer().getMinutes());
+				writer.println(board.getWhitePlayer().getSeconds());
+				writer.println(board.getBlackPlayer().getMinutes());
+				writer.println(board.getBlackPlayer().getSeconds());
+				writer.println(board.getWhitePlayer().getDifficulty());
+				writer.println(board.getBlackPlayer().getDifficulty());
 				writer.println("---");
-				for (Move m : Board.getBoard().getMoveHistory()) {
+				for (Move m : board.getMoveHistory()) {
 					writer.println(m.toString());
 				}
 				writer.close();
@@ -409,7 +402,7 @@ public class ChessFrame extends JFrame implements ActionListener {
 						directory = selectedFile.getAbsolutePath();
 						System.out.println(directory);
 						accepted = true;
-						Board.getBoard().endOfGame = true;
+						board.setEndOfGame(true);
 						// If there is a turn still being played by an AI, it
 						// will stop thinking by the maximum of 1/10 of a
 						// second, to
@@ -427,11 +420,11 @@ public class ChessFrame extends JFrame implements ActionListener {
 			}
 			if (accepted) {
 				setUpBoard();
-				Board.getBoard().setWhiteAI(false);
-				Board.getBoard().setBlackAI(false);
-				replayRunner = new Replay(directory, Board.getBoard(), this);
+				board.setWhiteAI(false);
+				board.setBlackAI(false);
+				replayRunner = new Replay(directory, board, this);
 				replayThread = new Thread(replayRunner);
-				Board.getBoard().clearHistoryArray();
+				board.clearHistoryArray();
 				sidePanelLayout.show(sidePanel, "InGame");
 				updateBoard();
 				replayThread.start();
@@ -447,7 +440,7 @@ public class ChessFrame extends JFrame implements ActionListener {
 		} else if (action.equals("Settings")) {
 			// Opens settings frame
 			if (settings == null || !settings.isVisible()) {
-				settings = new SettingsFrame();
+				settings = new SettingsFrame(board, this);
 				settings.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 			} else {
 				settings.toFront();
@@ -455,19 +448,19 @@ public class ChessFrame extends JFrame implements ActionListener {
 		} else if (action.equals("Start")) {
 			// Starts the game with the specified user input
 			if (newGamePanel.getWhiteName().length() > 10) {
-				JOptionPane.showMessageDialog(chessGame, "White's name must not exceed 10 characters",
+				JOptionPane.showMessageDialog(this, "White's name must not exceed 10 characters",
 						"Name over 10 characters", JOptionPane.PLAIN_MESSAGE);
 			} else if (newGamePanel.getWhiteName().length() == 0) {
-				JOptionPane.showMessageDialog(chessGame, "White's name must not be empty", "Name has no characters",
+				JOptionPane.showMessageDialog(this, "White's name must not be empty", "Name has no characters",
 						JOptionPane.PLAIN_MESSAGE);
 			} else if (newGamePanel.getBlackName().length() > 10) {
-				JOptionPane.showMessageDialog(chessGame, "Black's name must not exceed 10 characters",
+				JOptionPane.showMessageDialog(this, "Black's name must not exceed 10 characters",
 						"Name over 10 characters", JOptionPane.PLAIN_MESSAGE);
 			} else if (newGamePanel.getBlackName().length() == 0) {
-				JOptionPane.showMessageDialog(chessGame, "Black's name must not be empty", "Name has no characters",
+				JOptionPane.showMessageDialog(this, "Black's name must not be empty", "Name has no characters",
 						JOptionPane.PLAIN_MESSAGE);
 			} else {
-				Board.getBoard().endOfGame = true;
+				board.setEndOfGame(true);
 				try {
 					Thread.sleep(120);
 				} catch (InterruptedException e1) {
@@ -478,49 +471,51 @@ public class ChessFrame extends JFrame implements ActionListener {
 				replayRunner = null;
 
 				if (newGamePanel.getTimerMinutes() == 0) {
-					Board.getBoard().getWhitePlayer().setMinutes(-1);
-					Board.getBoard().getBlackPlayer().setMinutes(-1);
+					board.getWhitePlayer().setMinutes(-1);
+					board.getBlackPlayer().setMinutes(-1);
 				} else {
-					Board.getBoard().getWhitePlayer().setMinutes(newGamePanel.getTimerMinutes());
-					Board.getBoard().getBlackPlayer().setMinutes(newGamePanel.getTimerMinutes());
+					board.getWhitePlayer().setMinutes(newGamePanel.getTimerMinutes());
+					board.getBlackPlayer().setMinutes(newGamePanel.getTimerMinutes());
 				}
 				timer.restart();
-				Board.getBoard().clearHistoryArray();
+				board.clearHistoryArray();
 
-				Board.getBoard().getWhitePlayer().setSeconds(00);
-				Board.getBoard().getBlackPlayer().setSeconds(00);
+				board.getWhitePlayer().setSeconds(00);
+				board.getBlackPlayer().setSeconds(00);
 
-				Board.getBoard().getWhitePlayer().setName(newGamePanel.getWhiteName());
-				Board.getBoard().getBlackPlayer().setName(newGamePanel.getBlackName());
+				board.getWhitePlayer().setName(newGamePanel.getWhiteName());
+				board.getBlackPlayer().setName(newGamePanel.getBlackName());
 
-				Board.getBoard().setWhiteAI(newGamePanel.isWhiteCpu());
-				Board.getBoard().setBlackAI(newGamePanel.isBlackCpu());
+				board.setWhiteAI(newGamePanel.isWhiteCpu());
+				board.setBlackAI(newGamePanel.isBlackCpu());
 
-				if (Board.getBoard().isWhiteAI()) {
-					Board.getBoard().getWhitePlayer().setDifficulty(newGamePanel.getWhiteDifficulty());
+				if (board.isWhiteAI()) {
+					board.getWhitePlayer().setDifficulty(newGamePanel.getWhiteDifficulty());
 				}
-				if (Board.getBoard().isBlackAI()) {
-					Board.getBoard().getBlackPlayer().setDifficulty(newGamePanel.getBlackDifficulty());
+				if (board.isBlackAI()) {
+					board.getBlackPlayer().setDifficulty(newGamePanel.getBlackDifficulty());
 				}
 
-				player1TimerLabel.setText(Board.getBoard().getWhitePlayer().getName());
-				player2TimerLabel.setText(Board.getBoard().getBlackPlayer().getName());
+				player1TimerLabel.setText(board.getWhitePlayer().getName());
+				player2TimerLabel.setText(board.getBlackPlayer().getName());
 
 				sidePanelLayout.show(sidePanel, "InGame");
 				// getBoardPanel().setEnabled(true);
 				setBoardEnabled(true);
 				setUpBoard();
-				Board.getBoard().endOfGame = false;
-				if (Board.getBoard().isWhiteAI() && !Board.getBoard().isBlackAI()) {
+				board.setEndOfGame(false);
+				if (board.isWhiteAI() && !board.isBlackAI()) {
 					// Will rotate board if white is ai and black is player, for
 					// player convenience
 					rotateBoard();
 				}
-				if (Board.getBoard().isWhiteAI() && Board.getBoard().isWhiteMove()) {
+				if (board.isWhiteAI() && board.isWhiteMove()) {
 					// Will start the ai turns if a white AI starts the game
-					Board.getBoard().aiTurn();
+					board.aiTurn();
 				}
-				SettingsFrame.updateButtons();
+				if (settings != null) {
+					settings.updateButtons();
+				}
 				updateBoard();
 			}
 
@@ -535,19 +530,19 @@ public class ChessFrame extends JFrame implements ActionListener {
 			// Do nothing if playing
 		}
 		// Buttons, will not work if its during an ai turn
-		else if (e.getSource() instanceof SquareButton && !Board.getBoard().endOfGame) {
-			if (Board.getBoard().isWhiteMove()) {
-				if (Board.getBoard().isWhiteAI()) {
+		else if (e.getSource() instanceof SquareButton && !board.isEndOfGame()) {
+			if (board.isWhiteMove()) {
+				if (board.isWhiteAI()) {
 					return;
 				}
 			} else {
-				if (Board.getBoard().isBlackAI()) {
+				if (board.isBlackAI()) {
 					return;
 				}
 			}
 			SquareButton btn = (SquareButton) e.getSource();
 			Square square = btn.getSquare();
-			square.onClick(Board.getBoard()); // Update game data
+			square.onClick(board); // Update game data
 			updateBoard();
 		}
 	}
@@ -565,7 +560,6 @@ public class ChessFrame extends JFrame implements ActionListener {
 
 		@Override
 		public void onTurnChanged(boolean whiteToMove) {
-			Board board = Board.getBoard();
 			if (SettingsFrame.isRotateBoard() && !board.isWhiteAI() && !board.isBlackAI()) {
 				onEventThread(ChessFrame.this::rotateBoard);
 			}
@@ -609,26 +603,26 @@ public class ChessFrame extends JFrame implements ActionListener {
 		// Full reset of both player's timer, will set to -1 if chose to be
 		// disabled
 		// White player
-		Player player1 = Board.getBoard().getWhitePlayer();
+		Player player1 = board.getWhitePlayer();
 		// Black player
-		Player player2 = Board.getBoard().getBlackPlayer();
+		Player player2 = board.getBlackPlayer();
 		if (newGamePanel != null) {
 			if (newGamePanel.getTimerMinutes() == 0) {
-				Board.getBoard().getWhitePlayer().setMinutes(-1);
-				Board.getBoard().getBlackPlayer().setMinutes(-1);
+				board.getWhitePlayer().setMinutes(-1);
+				board.getBlackPlayer().setMinutes(-1);
 			} else {
-				Board.getBoard().getWhitePlayer().setMinutes(newGamePanel.getTimerMinutes());
-				Board.getBoard().getBlackPlayer().setMinutes(newGamePanel.getTimerMinutes());
+				board.getWhitePlayer().setMinutes(newGamePanel.getTimerMinutes());
+				board.getBlackPlayer().setMinutes(newGamePanel.getTimerMinutes());
 			}
 		} else {
-			Board.getBoard().getWhitePlayer().setMinutes(-1);
-			Board.getBoard().getBlackPlayer().setMinutes(-1);
+			board.getWhitePlayer().setMinutes(-1);
+			board.getBlackPlayer().setMinutes(-1);
 		}
 
 		timer.restart();
 
-		Board.getBoard().getWhitePlayer().setSeconds(00);
-		Board.getBoard().getBlackPlayer().setSeconds(00);
+		board.getWhitePlayer().setSeconds(00);
+		board.getBlackPlayer().setSeconds(00);
 
 		timer.start();
 
@@ -676,7 +670,6 @@ public class ChessFrame extends JFrame implements ActionListener {
 	 */
 	public void setUpBoard() {
 		// Instance of Board
-		Board board = Board.getBoard();
 		// White always moves first
 		if (!board.isWhiteMove()) {
 			board.setWhiteMove(true);
@@ -765,7 +758,6 @@ public class ChessFrame extends JFrame implements ActionListener {
 	 * @author Dennis Krasnov @param none @return none @throws none
 	 */
 	public void updateBoard() {
-		Board board = Board.getBoard();
 		// Updates each button individually
 		for (Component c : boardPanel.getComponents()) {
 			if (c instanceof SquareButton) {
@@ -774,24 +766,24 @@ public class ChessFrame extends JFrame implements ActionListener {
 			}
 		}
 		// Setting screamer text
-		if (Board.getBoard() != null && screamer != null) {
+		if (screamer != null) {
 			String spaces = "";
-			for (int i = 1; i >= Integer.toString(Board.getBoard().getTurn()).length(); i--) {
+			for (int i = 1; i >= Integer.toString(board.getTurn()).length(); i--) {
 				spaces += ' ';
 			}
-			if (Board.getBoard().isWhiteMove()) {
-				screamer.setText(spaces + Board.getBoard().getTurn() + ": White");
+			if (board.isWhiteMove()) {
+				screamer.setText(spaces + board.getTurn() + ": White");
 			} else {
-				screamer.setText(spaces + Board.getBoard().getTurn() + ": Black");
+				screamer.setText(spaces + board.getTurn() + ": Black");
 			}
-			if (Board.getBoard().getScreamerText() != null && Board.getBoard().getTurn() != 1) {
-				screamer.setText(spaces + Board.getBoard().getTurn() + ": " + Board.getBoard().getScreamerText());
+			if (board.getScreamerText() != null && board.getTurn() != 1) {
+				screamer.setText(spaces + board.getTurn() + ": " + board.getScreamerText());
 			}
 		}
 		// Setting history if there is any
-		if (Board.getBoard() != null && history != null) {
+		if (history != null) {
 			String historyText = "";
-			for (Move m : Board.getBoard().getMoveHistory()) {
+			for (Move m : board.getMoveHistory()) {
 				historyText += m.toString() + "\n";
 			}
 			history.setText(historyText);
@@ -800,9 +792,9 @@ public class ChessFrame extends JFrame implements ActionListener {
 		updateCursor();
 
 		// Instance of white player
-		Player player1 = Board.getBoard().getWhitePlayer();
+		Player player1 = board.getWhitePlayer();
 		// Instance of black player
-		Player player2 = Board.getBoard().getBlackPlayer();
+		Player player2 = board.getBlackPlayer();
 		// Update timers
 		if (player1.getMinutes() > 0 || player2.getMinutes() > 0) {
 			setTimerText();
@@ -825,8 +817,8 @@ public class ChessFrame extends JFrame implements ActionListener {
 		for (Component c : boardPanel.getComponents()) {
 			if (c instanceof SquareButton) {
 				if (((SquareButton) c).getSquare().getFigure() != null && ((SquareButton) c).getSquare().getFigure()
-						.isWhiteFigure() == Board.getBoard().isWhiteMove()) {
-					if (Board.getBoard().getSelectedSquare() == null
+						.isWhiteFigure() == board.isWhiteMove()) {
+					if (board.getSelectedSquare() == null
 							&& ((SquareButton) c).getSquare().getFigure().getAllMoves(MoveFilter.VALID_MOVES, board) != null
 							&& ((SquareButton) c).getSquare().getFigure().getAllMoves(MoveFilter.VALID_MOVES, board).size() > 0) {
 						if (SettingsFrame.isShowHighlight()) {
@@ -854,9 +846,9 @@ public class ChessFrame extends JFrame implements ActionListener {
 	 */
 	private void setTimerText() {
 		// Instance of white player
-		Player player1 = Board.getBoard().getWhitePlayer();
+		Player player1 = board.getWhitePlayer();
 		// Instance of black player
-		Player player2 = Board.getBoard().getBlackPlayer();
+		Player player2 = board.getBlackPlayer();
 		// Setting proper time format
 		player1TimerLabel.setText(
 				player1.getName() + ": " + player1.getMinutes() + ":" + String.format("%02d", player1.getSeconds()));
@@ -876,7 +868,7 @@ public class ChessFrame extends JFrame implements ActionListener {
 		// Image Icon for cursor
 		ImageIcon imageIco;
 		// Sets to correct cursor (different colour)
-		if (Board.getBoard().isWhiteMove()) {
+		if (board.isWhiteMove()) {
 			imageIco = new ImageIcon(getClass().getResource("handCursor32White.png"));
 		} else {
 			imageIco = new ImageIcon(getClass().getResource("handCursor32Black.png"));
@@ -895,19 +887,19 @@ public class ChessFrame extends JFrame implements ActionListener {
 	public void winner(boolean player1Won) {
 		timer.stop();
 		// Instance of white player
-		Player player1 = Board.getBoard().getWhitePlayer();
+		Player player1 = board.getWhitePlayer();
 		// Instance of black player
-		Player player2 = Board.getBoard().getBlackPlayer();
+		Player player2 = board.getBlackPlayer();
 		updateBoard();
 		// Creates appropriate winner dialog
 		if (player1Won) {
-			JOptionPane.showMessageDialog(chessGame, player1.getName() + " wins", "White player wins",
+			JOptionPane.showMessageDialog(this, player1.getName() + " wins", "White player wins",
 					JOptionPane.PLAIN_MESSAGE);
 		} else {
-			JOptionPane.showMessageDialog(chessGame, player2.getName() + " wins", "Black player wins",
+			JOptionPane.showMessageDialog(this, player2.getName() + " wins", "Black player wins",
 					JOptionPane.PLAIN_MESSAGE);
 		}
-		Board.getBoard().endOfGame = true;
+		board.setEndOfGame(true);
 	}
 
 	public Timer getTimer() {

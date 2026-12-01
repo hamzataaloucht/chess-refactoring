@@ -80,7 +80,7 @@ public abstract class Figure {
 	 * @return List<Move> moves of a certain kind for a figure
 	 */
 	public List<Move> getAllMoves(MoveFilter filter, Board board) {
-		if (board.endOfGame) {
+		if (board.isEndOfGame()) {
 			return null;
 		}
 		List<Move> posibilities = getAllPossibilities(board);

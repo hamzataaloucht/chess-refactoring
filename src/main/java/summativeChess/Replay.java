@@ -99,28 +99,28 @@ public class Replay implements Runnable {
 				System.out.println("error");
 			}
 			// Reads an plays out game
-			board.endOfGame = false;
-			while (line != null && !stopLoop && !board.endOfGame) {
+			board.setEndOfGame(false);
+			while (line != null && !stopLoop && !board.isEndOfGame()) {
 				Move move = new Move(line, board);
 				board.performMove(move);
 				frame.updateBoard();
 				try {
 					int sleepTime = 7;
-					for(int i = 0; i < sleepTime && !board.endOfGame; i++) {
+					for(int i = 0; i < sleepTime && !board.isEndOfGame(); i++) {
 						Thread.sleep(100);
 					}
 					
 				} catch (InterruptedException e) {
 					e.printStackTrace();
 				}
-				if(board.endOfGame) {
+				if(board.isEndOfGame()) {
 					return;
 				}
 				line = reader.readLine();
 			}
 			reader.close();
 			stopLoop = true;
-			if (!board.endOfGame) {
+			if (!board.isEndOfGame()) {
 				// Post-replay options set
 				board.setWhiteAI(whiteAI);
 				board.setBlackAI(blackAI);

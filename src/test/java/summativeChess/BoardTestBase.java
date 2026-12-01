@@ -11,15 +11,16 @@ import org.junit.jupiter.api.BeforeEach;
  */
 abstract class BoardTestBase {
 
+    private static final Board SHARED_BOARD = new Board();
     protected Board board;
 
     @BeforeEach
     void resetBoard() {
-        board = Board.getBoard();
+        board = SHARED_BOARD;
         board.setWhiteAI(false);
         board.setBlackAI(false);
         board.setWhiteMove(true);
-        board.endOfGame = false;
+        board.setEndOfGame(false);
         board.resetTurn();
         board.clearHistoryArray();
         board.resetPieceLocation();

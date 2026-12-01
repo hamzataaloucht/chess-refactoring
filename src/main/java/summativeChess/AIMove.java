@@ -64,7 +64,7 @@ public class AIMove implements Runnable {
 		// Adds a "think" time for the computer
 		try {
 			int sleepTime = (int)(Math.random() * 10) + 10;
-			for(int i = 0; i < sleepTime && !board.endOfGame; i++) {
+			for(int i = 0; i < sleepTime && !board.isEndOfGame(); i++) {
 				Thread.sleep(100);
 			}
 			
@@ -97,7 +97,7 @@ public class AIMove implements Runnable {
 
 		// Tells the listeners the computer is done thinking (the window unlocks the board)
 		board.fireAiThinking(false);
-		if (!board.endOfGame) {
+		if (!board.isEndOfGame()) {
 			// Performs the last (best) move
 			board.performMove(myMoves.get(myMoves.size() - 1));
 		}
