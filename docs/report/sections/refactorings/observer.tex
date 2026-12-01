@@ -1,2 +1,65 @@
 \subsection{Observer: separating the game from the window}
-% Owner: Hamza
+
+\paragraph{The problem.}
+In the original code the game logic talked to the window directly. After every move, \texttt{Board.performMove} chose a sound and called \texttt{ChessFrame.getChessFrame().playCheckSound()} (or one of five other methods), showed the winner dialog, redrew the window and rotated the board. The AI thread did the same to lock and unlock the board panel, and \texttt{Board} even opened the promotion window itself with \texttt{new PromotionDialog(...)}. These are smells M2, M3, M4 and M17 in our diagnosis.
+
+\paragraph{Why it matters.}
+This breaks the Single Responsibility Principle: \texttt{Board} should only know the rules of chess, not how the game looks or sounds. It also breaks Dependency Inversion: the high-level rules depended on low-level Swing classes. In practice it meant we could not test the rules without a window. A test that played a checkmate crashed, because \texttt{Board} tried to call a window that did not exist.
+
+\paragraph{What we changed.}
+We applied the \textbf{Observer} pattern. \texttt{Board} keeps a list of \emph{listeners} and, when something happens, it announces it to all of them, without knowing who they are. A listener is any object that implements our new interface \texttt{GameListener}, which has five events:
+\begin{itemize}
+  \item \texttt{onMovePerformed(move)}: a move was played;
+  \item \texttt{onGameWon(whiteWon)}: checkmate;
+  \item \texttt{onBoardChanged()}: the board should be drawn again;
+  \item \texttt{onTurnChanged(whiteToMove)}: it is the other player's turn;
+  \item \texttt{onAiThinking(thinking)}: the computer started or stopped thinking.
+\end{itemize}
+Every event has an empty default body, so a listener only writes the events it cares about. The sound player only listens to moves, for example.
+
+The window side now has two listeners. \texttt{SoundPlayer} chooses the right sound for each move, and a small class inside the window redraws the board, shows the winner and rotates the board. For promotion we used the same idea with a second interface, \texttt{PromotionHandler}: \texttt{Board} asks the handler which piece to put on the square, and the window gives it a handler that opens the dialog. Tests use a handler that simply puts a queen.
+
+\begin{lstlisting}[language=Java, caption={Board before: the rules call the window directly}]
+if (move.isCheckmate()) {
+    ChessFrame.getChessFrame().playCheckmateSound();
+} else if (move.isCheck()) {
+    ChessFrame.getChessFrame().playCheckSound();
+} // ... four more cases
+ChessFrame.getChessFrame().winner(whiteMove);
+\end{lstlisting}
+
+\begin{lstlisting}[language=Java, caption={Board after: the rules only announce what happened}]
+fireMovePerformed(move);
+fireGameWon(whiteMove);
+
+private void fireMovePerformed(Move move) {
+    for (GameListener listener : listeners) {
+        listener.onMovePerformed(move);
+    }
+}
+\end{lstlisting}
+
+\paragraph{Roles in the pattern.}
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Role & Our class \\
+\midrule
+Subject & \texttt{Board} \\
+Observer (interface) & \texttt{GameListener} \\
+Concrete observers & \texttt{SoundPlayer}, the window's listener, \texttt{RecordingListener} (tests) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{../uml/observer.png}
+  \caption{The Observer design. \texttt{Board} only knows the two interfaces; the concrete listeners and the dialog handler live in the user interface.}
+\end{figure}
+
+\paragraph{Tests.}
+\texttt{GameEventsTest} registers a fake listener that only writes down the events it receives, then checks the list: a normal move announces the move and the next turn, a checkmate announces the winner, a promotion asks the handler, and a removed listener receives nothing. The checkmate and promotion tests were impossible before this change. As a bonus, the AI can now play a full move without any window.
+
+\paragraph{Result.}
+\texttt{Board} and \texttt{AIMove} no longer use \texttt{ChessFrame}, \texttt{SettingsFrame} or \texttt{PromotionDialog}, and \texttt{Board} no longer imports anything from Swing. New listeners can be added without touching the rules (Open/Closed Principle). The window also runs its updates on the Swing event thread, which is safer than the original, because the AI plays from its own thread.
