@@ -45,6 +45,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.JWindow;
+import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -319,6 +320,9 @@ public class ChessFrame extends JFrame implements ActionListener {
 		// Play splash screen before start (useless but looks cool)
 		splashScreen();
 
+		Board.getBoard().addListener(soundPlayer);
+		Board.getBoard().addListener(new WindowGameListener());
+		Board.getBoard().setPromotionHandler(new DialogPromotionHandler(Board.getBoard()));
 		setVisible(true);
 
 	}
@@ -548,6 +552,39 @@ public class ChessFrame extends JFrame implements ActionListener {
 		}
 	}
 
+	private final class WindowGameListener implements GameListener {
+		@Override
+		public void onBoardChanged() {
+			onEventThread(ChessFrame.this::updateBoard);
+		}
+
+		@Override
+		public void onGameWon(boolean whiteWon) {
+			onEventThread(() -> winner(whiteWon));
+		}
+
+		@Override
+		public void onTurnChanged(boolean whiteToMove) {
+			Board board = Board.getBoard();
+			if (SettingsFrame.isRotateBoard() && !board.isWhiteAI() && !board.isBlackAI()) {
+				onEventThread(ChessFrame.this::rotateBoard);
+			}
+		}
+
+		@Override
+		public void onAiThinking(boolean thinking) {
+			onEventThread(() -> boardPanel.setEnabled(!thinking));
+		}
+	}
+
+	private void onEventThread(Runnable action) {
+		if (SwingUtilities.isEventDispatchThread()) {
+			action.run();
+		} else {
+			SwingUtilities.invokeLater(action);
+		}
+	}
+
 	private void setBoardEnabled(boolean enable) {
 		Component[] components = boardPanel.getComponents();
 		for (int i = 0; i < components.length; i++) {
@@ -559,30 +596,6 @@ public class ChessFrame extends JFrame implements ActionListener {
 
 	public JPanel getBoardPanel() {
 		return boardPanel;
-	}
-
-	public void playBiteSound() {
-		soundPlayer.playBiteSound();
-	}
-
-	public void playCheckmateSound() {
-		soundPlayer.playCheckmateSound();
-	}
-
-	public void playMoveSound() {
-		soundPlayer.playMoveSound();
-	}
-
-	public void playCheckSound() {
-		soundPlayer.playCheckSound();
-	}
-
-	public void playStalemateSound() {
-		soundPlayer.playStalemateSound();
-	}
-
-	public void playCastleSound() {
-		soundPlayer.playCastleSound();
 	}
 
 	/**
