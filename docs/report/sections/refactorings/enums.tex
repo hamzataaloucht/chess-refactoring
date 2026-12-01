@@ -1,2 +1,23 @@
 \subsection{Enums instead of integer constants}
-% Owner: Hamza
+
+\paragraph{The problem.}
+The type of a move (normal move, capture, castling, \dots) was stored as an \texttt{int}, with constants such as \texttt{Move.ATTACK = 2}. The same was done for the kind of moves a piece is asked for (\texttt{Move.VALID\_MOVES = 101}). This is smell M5, \emph{primitive obsession}. Any number could be passed by mistake, the compiler could not catch it, and \texttt{Figure.getAllMoves} needed an extra branch that printed ``Unknown type'' for wrong values.
+
+\paragraph{What we changed.}
+We replaced both groups of constants with enums: \texttt{MoveType} (\texttt{ALLIED\_ATTACK}, \texttt{MOVE}, \texttt{ATTACK}, \texttt{CASTLE\_LEFT}, \texttt{CASTLE\_RIGHT}) and \texttt{MoveFilter} (\texttt{ALL\_POSSIBILITIES}, \texttt{VALID\_MOVES}, \texttt{ATTACKABLE\_SQUARES}). Now only real values can be used, and \texttt{getAllMoves} is a simple \texttt{switch} over the enum.
+
+\begin{lstlisting}[language=Java, caption={Before and after}]
+// before
+public static final int ATTACK = 2;
+public List<Move> getAllMoves(int type) { ... }
+
+// after
+public enum MoveType { ALLIED_ATTACK, MOVE, ATTACK, CASTLE_LEFT, CASTLE_RIGHT }
+public List<Move> getAllMoves(MoveFilter filter) { ... }
+\end{lstlisting}
+
+\paragraph{Why it is not a pattern.}
+This is a small refactoring, not a design pattern. We did it first because every later change uses move types, and it is much easier to change code safely when the compiler checks the values.
+
+\paragraph{Tests.}
+The behaviour did not change: all existing tests passed after each of the two commits. The save-file format of moves was kept exactly the same, so old saved games still replay.
