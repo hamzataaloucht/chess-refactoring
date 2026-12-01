@@ -429,7 +429,7 @@ public class ChessFrame extends JFrame implements ActionListener {
 				setUpBoard();
 				Board.getBoard().setWhiteAI(false);
 				Board.getBoard().setBlackAI(false);
-				replayRunner = new Replay(directory);
+				replayRunner = new Replay(directory, Board.getBoard(), this);
 				replayThread = new Thread(replayRunner);
 				Board.getBoard().clearHistoryArray();
 				sidePanelLayout.show(sidePanel, "InGame");

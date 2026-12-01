@@ -16,10 +16,14 @@ public class Replay implements Runnable {
 	// If loop should be stopped or not
 	public boolean stopLoop = false;
 	// File to open
-	private String file = "";
+	private final String file;
+	private final Board board;
+	private final ChessFrame frame;
 
-	public Replay(String file) {
+	public Replay(String file, Board board, ChessFrame frame) {
 		this.file = file;
+		this.board = board;
+		this.frame = frame;
 	}
 
 	/**
@@ -40,19 +44,19 @@ public class Replay implements Runnable {
 			// File input
 			BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream(file)));
 			// Restarts board
-			ChessFrame.getChessFrame().setUpBoard();
+			frame.setUpBoard();
 			String line = reader.readLine();
 			// Clears history
-			Board.getBoard().clearHistoryArray();
+			board.clearHistoryArray();
 
 			// White player name
-			Board.getBoard().getWhitePlayer().setName(line);
+			board.getWhitePlayer().setName(line);
 
 			// Data will be remembered to be set after game has been run
 
 			line = reader.readLine();
 			// Black player name
-			Board.getBoard().getBlackPlayer().setName(line);
+			board.getBlackPlayer().setName(line);
 			line = reader.readLine();
 			// Is white ai
 			boolean whiteAI = Boolean.parseBoolean(line);
@@ -75,15 +79,15 @@ public class Replay implements Runnable {
 
 			line = reader.readLine();
 			if (whiteAI) {
-				Board.getBoard().getWhitePlayer().setDifficulty(Integer.parseInt(line));
+				board.getWhitePlayer().setDifficulty(Integer.parseInt(line));
 			} else {
-				Board.getBoard().getWhitePlayer().setDifficulty(-1);
+				board.getWhitePlayer().setDifficulty(-1);
 			}
 			line = reader.readLine();
 			if (blackAI) {
-				Board.getBoard().getBlackPlayer().setDifficulty(Integer.parseInt(line));
+				board.getBlackPlayer().setDifficulty(Integer.parseInt(line));
 			} else {
-				Board.getBoard().getBlackPlayer().setDifficulty(-1);
+				board.getBlackPlayer().setDifficulty(-1);
 			}
 			line = reader.readLine();
 
@@ -95,48 +99,48 @@ public class Replay implements Runnable {
 				System.out.println("error");
 			}
 			// Reads an plays out game
-			Board.getBoard().endOfGame = false;
-			while (line != null && !stopLoop && !Board.getBoard().endOfGame) {
-				Move move = new Move(line, Board.getBoard());
-				Board.getBoard().performMove(move);
-				ChessFrame.getChessFrame().updateBoard();
+			board.endOfGame = false;
+			while (line != null && !stopLoop && !board.endOfGame) {
+				Move move = new Move(line, board);
+				board.performMove(move);
+				frame.updateBoard();
 				try {
 					int sleepTime = 7;
-					for(int i = 0; i < sleepTime && !Board.getBoard().endOfGame; i++) {
+					for(int i = 0; i < sleepTime && !board.endOfGame; i++) {
 						Thread.sleep(100);
 					}
 					
 				} catch (InterruptedException e) {
 					e.printStackTrace();
 				}
-				if(Board.getBoard().endOfGame) {
+				if(board.endOfGame) {
 					return;
 				}
 				line = reader.readLine();
 			}
 			reader.close();
 			stopLoop = true;
-			if (!Board.getBoard().endOfGame) {
+			if (!board.endOfGame) {
 				// Post-replay options set
-				Board.getBoard().setWhiteAI(whiteAI);
-				Board.getBoard().setBlackAI(blackAI);
+				board.setWhiteAI(whiteAI);
+				board.setBlackAI(blackAI);
 
-				Board.getBoard().getWhitePlayer().setMinutes(whiteMinutes);
-				Board.getBoard().getWhitePlayer().setSeconds(whiteSeconds);
+				board.getWhitePlayer().setMinutes(whiteMinutes);
+				board.getWhitePlayer().setSeconds(whiteSeconds);
 
-				Board.getBoard().getBlackPlayer().setMinutes(blackMinutes);
-				Board.getBoard().getBlackPlayer().setSeconds(blackSeconds);
-				ChessFrame.getChessFrame().getTimer().start();
-				ChessFrame.getChessFrame().updateBoard();
+				board.getBlackPlayer().setMinutes(blackMinutes);
+				board.getBlackPlayer().setSeconds(blackSeconds);
+				frame.getTimer().start();
+				frame.updateBoard();
 				
 				// If next move is one of a Ai, will start the chain again
-				if (Board.getBoard().isWhiteMove()) {
-					if (Board.getBoard().isWhiteAI()) {
-						Board.getBoard().aiTurn();
+				if (board.isWhiteMove()) {
+					if (board.isWhiteAI()) {
+						board.aiTurn();
 					}
 				} else {
-					if (Board.getBoard().isBlackAI()) {
-						Board.getBoard().aiTurn();
+					if (board.isBlackAI()) {
+						board.aiTurn();
 					}
 				}
 			}

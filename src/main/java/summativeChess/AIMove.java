@@ -40,6 +40,12 @@ public class AIMove implements Runnable {
 	// The type of difficulty
 	private int type = -1;
 
+	private final Board board;
+
+	public AIMove(Board board) {
+		this.board = board;
+	}
+
 	/**
 	 * Finds the best move, with its own wait time Dependency: Board,
 	 * ChessFrame, ArrayList, Figure Date created: 10 January 2016 Last
@@ -49,8 +55,6 @@ public class AIMove implements Runnable {
 	 */
 	@Override
 	public void run() {
-		// Instance of board
-		Board board = Board.getBoard();
 		if (board.isWhiteMove()) {
 			type = board.getWhitePlayer().getDifficulty();
 		} else {
@@ -93,7 +97,7 @@ public class AIMove implements Runnable {
 
 		// Tells the listeners the computer is done thinking (the window unlocks the board)
 		board.fireAiThinking(false);
-		if (!Board.getBoard().endOfGame) {
+		if (!board.endOfGame) {
 			// Performs the last (best) move
 			board.performMove(myMoves.get(myMoves.size() - 1));
 		}
@@ -131,8 +135,6 @@ public class AIMove implements Runnable {
 	 *         evaluated @return int the score of the move @throws
 	 */
 	public int evaluateMoveScore(Move move) {
-		// Instance of board
-		Board board = Board.getBoard();
 		// Move's score
 		int score = 0;
 		// If move eats a figure
@@ -258,8 +260,6 @@ public class AIMove implements Runnable {
 	 *         score of the move @throws none
 	 */
 	private int dynamicPositionScore(Move move) {
-		// Instance of Board
-		Board board = Board.getBoard();
 		// Move's score
 		int score = 0;
 		// List of my figures

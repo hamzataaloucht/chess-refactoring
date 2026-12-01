@@ -124,7 +124,7 @@ public class Board {
 	 * @throws none
 	 */
 	public void aiTurn() {
-		new Thread(new AIMove()).start();
+		new Thread(new AIMove(this)).start();
 	}
 
 	public void clearHistory() {
