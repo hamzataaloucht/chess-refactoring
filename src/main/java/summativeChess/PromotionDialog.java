@@ -13,10 +13,11 @@ import javax.swing.JPanel;
 
 public class PromotionDialog extends JDialog implements ActionListener {
    private final Square location;
-   private final Rook rook;
-   private final Bishop bishop;
-   private final Knight knight;
-   private final Queen queen;
+   // One of these pieces replaces the pawn, depending on the button clicked
+   private final Figure rook;
+   private final Figure bishop;
+   private final Figure knight;
+   private final Figure queen;
 
    public PromotionDialog( Square location ) {
       this( location, Board.getBoard().isWhiteMove(), currentPlayerName() );
@@ -24,10 +25,10 @@ public class PromotionDialog extends JDialog implements ActionListener {
 
    PromotionDialog( Square location, boolean white, String playerName ) {
       setTitle( "Promotion for " + playerName + " - Choose a figure" );
-      rook = new Rook( white );
-      bishop = new Bishop( white );
-      knight = new Knight( white );
-      queen = new Queen( white );
+      rook = PieceFactory.create( PieceType.ROOK, white );
+      bishop = PieceFactory.create( PieceType.BISHOP, white );
+      knight = PieceFactory.create( PieceType.KNIGHT, white );
+      queen = PieceFactory.create( PieceType.QUEEN, white );
 
       this.location = location;
       JPanel pane = (JPanel)getContentPane();
