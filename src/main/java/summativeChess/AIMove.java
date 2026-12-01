@@ -68,8 +68,8 @@ public class AIMove implements Runnable {
 			e.printStackTrace();
 		}
 
-		// Disables other player to move anything
-		ChessFrame.getChessFrame().getBoardPanel().setEnabled(false);
+		// Tells the listeners the computer is thinking (the window locks the board)
+		board.fireAiThinking(true);
 		// Finds all of my figures
 		ArrayList<Figure> myFigures = new ArrayList<Figure>();
 		for (int h = 1; h <= 8; h++) {
@@ -91,13 +91,13 @@ public class AIMove implements Runnable {
 		// Sorts the moves from smallest to largest (largest = best move)
 		myMoves = insertionSort(myMoves);
 
-		// Enables other player's actions
-		ChessFrame.getChessFrame().getBoardPanel().setEnabled(true);
+		// Tells the listeners the computer is done thinking (the window unlocks the board)
+		board.fireAiThinking(false);
 		if (!Board.getBoard().endOfGame) {
 			// Performs the last (best) move
 			board.performMove(myMoves.get(myMoves.size() - 1));
 		}
-		ChessFrame.getChessFrame().updateBoard();
+		board.fireBoardChanged();
 	}
 
 	/**

@@ -9,10 +9,6 @@ package summativeChess;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JOptionPane;
-
 public class Board {
 	// Letter representatives of the columns of the board
 	public static final char LETTERS[] = { ' ', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h' };
@@ -82,6 +78,36 @@ public class Board {
 
 	public void setPromotionHandler(PromotionHandler promotionHandler) {
 		this.promotionHandler = promotionHandler;
+	}
+
+	private void fireMovePerformed(Move move) {
+		for (GameListener listener : listeners) {
+			listener.onMovePerformed(move);
+		}
+	}
+
+	private void fireGameWon(boolean whiteWon) {
+		for (GameListener listener : listeners) {
+			listener.onGameWon(whiteWon);
+		}
+	}
+
+	void fireBoardChanged() {
+		for (GameListener listener : listeners) {
+			listener.onBoardChanged();
+		}
+	}
+
+	private void fireTurnChanged(boolean whiteToMove) {
+		for (GameListener listener : listeners) {
+			listener.onTurnChanged(whiteToMove);
+		}
+	}
+
+	void fireAiThinking(boolean thinking) {
+		for (GameListener listener : listeners) {
+			listener.onAiThinking(thinking);
+		}
 	}
 
 	public void addToTurn(int turn) {
@@ -238,52 +264,26 @@ public class Board {
 		// Adds move to move history
 		getMoveHistory().add(move);
 
-		// Promotion dialog
+		// Promotion: the computer always takes a queen, a human is asked through the handler
 		if (move.isPromotion()) {
 			if ((whiteAI && whiteMove) || (blackAI && !whiteMove)) {
 				Queen queen = new Queen(whiteMove);
 				move.getDestination().setFigure(queen);
 			} else {
-				new PromotionDialog(move.getDestination());
+				promotionHandler.promote(move.getDestination(), whiteMove);
 			}
 		}
 
 		endOfGame = false;
 
-		try {
-			// Play sounds -- http://goo.gl/z3pPdz
-			if (SettingsFrame.isSoundEffects()) {
-				if (move.isCheckmate()) { // Checkmate sound
-					// http://goo.gl/BS7xBi
-					ChessFrame.getChessFrame().playCheckmateSound();
-				} else if (move.isCheck()) { // Check sound
-					// http://goo.gl/Orq1f
-					ChessFrame.getChessFrame().playCheckSound();
-				} else if (move.isStalemate()) { // Stalemate sound
-					// http://goo.gl/62D10
-					ChessFrame.getChessFrame().playStalemateSound();
-				} else if (move.getTypeOfTurn() == MoveType.CASTLE_LEFT || move.getTypeOfTurn() == MoveType.CASTLE_RIGHT) { // Castle sound
-					// http://goo.gl/UzTVYB
-					ChessFrame.getChessFrame().playCastleSound();
-				} else if (move.getTypeOfTurn() == MoveType.MOVE) { // Move sound
-					// http://goo.gl/pCFq2A
-					ChessFrame.getChessFrame().playMoveSound();
-				} else if (move.getTypeOfTurn() == MoveType.ATTACK) { // Attack sound
-					// http://goo.gl/iMwosE
-					ChessFrame.getChessFrame().playBiteSound();
-				} else {
-					// System.out.println("sound error - no turn type");
-				}
-			}
-		}catch(Exception e) {
-			System.out.println("Sound problem");
-		}
+		// Tell the listeners (sounds, window) that a move was played
+		fireMovePerformed(move);
 		
 		// Sets screamer text if necessary
 		screamerText = null;
 		if (move.isCheckmate()) {
 			screamerText = "Checkmate";
-			ChessFrame.getChessFrame().winner(whiteMove);
+			fireGameWon(whiteMove);
 			endOfGame = true;
 		} else if (move.isCheck()) {
 			screamerText = "Check";
@@ -297,7 +297,7 @@ public class Board {
 		if (!endOfGame) {
 			switchTurn();
 		} else {
-			ChessFrame.getChessFrame().updateBoard();
+			fireBoardChanged();
 		}
 	}
 
@@ -367,8 +367,9 @@ public class Board {
 
 		if ((whiteAI && whiteMove) || (blackAI && !whiteMove)) {
 			aiTurn();
-		} else if (SettingsFrame.isRotateBoard() && (!whiteAI && !blackAI)) {
-			ChessFrame.getChessFrame().rotateBoard();
+		} else {
+			// The window decides whether to rotate the board
+			fireTurnChanged(whiteMove);
 		}
 
 	}
