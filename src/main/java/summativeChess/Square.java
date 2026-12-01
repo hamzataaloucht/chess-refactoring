@@ -97,43 +97,9 @@ public class Square {
 	 * @author Dennis Krasnov @param none @return none @throws
 	 */
 	public void setUpPieces() {
-		// Pawns
-		int v = getVPos();
-		int h = getHPos();
-		if (v == 2 && h >= 1 && h <= 8) {
-			setFigure(new Pawn(true));
-		} else if (v == 7 && h >= 1 && h <= 8) {
-			setFigure(new Pawn(false));
-		}
-		// Rooks
-		else if (v == 1 && (h == 1 || h == 8)) {
-			setFigure(new Rook(true));
-		} else if (v == 8 && (h == 1 || h == 8)) {
-			setFigure(new Rook(false));
-		}
-		// Bishops
-		else if (v == 1 && (h == 3 || h == 6)) {
-			setFigure(new Bishop(true));
-		} else if (v == 8 && (h == 3 || h == 6)) {
-			setFigure(new Bishop(false));
-		}
-		// Knights
-		else if (v == 1 && (h == 2 || h == 7)) {
-			setFigure(new Knight(true));
-		} else if (v == 8 && (h == 2 || h == 7)) {
-			setFigure(new Knight(false));
-		}
-		// Queens
-		else if (v == 1 && h == 4) {
-			setFigure(new Queen(true));
-		} else if (v == 8 && h == 4) {
-			setFigure(new Queen(false));
-		}
-		// Kings
-		else if (v == 1 && h == 5) {
-			setFigure(new King(true));
-		} else if (v == 8 && h == 5) {
-			setFigure(new King(false));
+		Figure piece = PieceFactory.startingPiece(getHPos(), getVPos());
+		if (piece != null) {
+			setFigure(piece);
 		}
 	}
 
