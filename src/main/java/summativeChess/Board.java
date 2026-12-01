@@ -50,7 +50,7 @@ public class Board {
 	// Objects that want to know what happens in the game (Observer pattern)
 	private final List<GameListener> listeners = new ArrayList<GameListener>();
 	// Decides which piece a promoted pawn becomes; a queen unless the UI sets another handler
-	private PromotionHandler promotionHandler = (square, white) -> square.setFigure(new Queen(white));
+	private PromotionHandler promotionHandler = (square, white) -> square.setFigure(PieceFactory.create(PieceType.QUEEN, white));
 
 	public Board() {
 		// Initializing player with default values
@@ -267,8 +267,7 @@ public class Board {
 		// Promotion: the computer always takes a queen, a human is asked through the handler
 		if (move.isPromotion()) {
 			if ((whiteAI && whiteMove) || (blackAI && !whiteMove)) {
-				Queen queen = new Queen(whiteMove);
-				move.getDestination().setFigure(queen);
+				move.getDestination().setFigure(PieceFactory.create(PieceType.QUEEN, whiteMove));
 			} else {
 				promotionHandler.promote(move.getDestination(), whiteMove);
 			}
