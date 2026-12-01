@@ -84,8 +84,8 @@ public class AIMove implements Runnable {
 		// Finds all of his figure's moves
 		List<Move> myMoves = new ArrayList<Move>();
 		for (Figure f : myFigures) {
-			if (f.getAllMoves(MoveFilter.VALID_MOVES) != null && f.getAllMoves(MoveFilter.VALID_MOVES).size() != 0) {
-				myMoves.addAll(f.getAllMoves(MoveFilter.VALID_MOVES));
+			if (f.getAllMoves(MoveFilter.VALID_MOVES, board) != null && f.getAllMoves(MoveFilter.VALID_MOVES, board).size() != 0) {
+				myMoves.addAll(f.getAllMoves(MoveFilter.VALID_MOVES, board));
 			}
 		}
 		// Sorts the moves from smallest to largest (largest = best move)
@@ -291,7 +291,7 @@ public class AIMove implements Runnable {
 
 		// Finds each figure's potential attack worth, adds all to sum
 		for (Figure fig : myFigures) {
-			List<Move> figureMoves = fig.getAllMoves(MoveFilter.ATTACKABLE_SQUARES);
+			List<Move> figureMoves = fig.getAllMoves(MoveFilter.ATTACKABLE_SQUARES, board);
 			if (figureMoves != null && !(fig instanceof King)) {
 				for (Move m : figureMoves) {
 					if (m.getEatenFigure() != null) {
@@ -303,7 +303,7 @@ public class AIMove implements Runnable {
 
 		// Finds the number of attacks around enemy king, including his allied
 		// pieces
-		for (Move m : enemyKing.getAllMoves(MoveFilter.ALL_POSSIBILITIES)) {
+		for (Move m : enemyKing.getAllMoves(MoveFilter.ALL_POSSIBILITIES, board)) {
 			if (board.isUnderAttack(m.getDestination(), m.getFigure().isWhiteFigure())) {
 				beforeAttacksAroundEnemyKing++;
 			}
@@ -317,7 +317,7 @@ public class AIMove implements Runnable {
 
 		// Finds each figure's potential attack worth, adds all to sum
 		for (Figure fig : myFigures) {
-			List<Move> figureMoves = fig.getAllMoves(MoveFilter.ATTACKABLE_SQUARES);
+			List<Move> figureMoves = fig.getAllMoves(MoveFilter.ATTACKABLE_SQUARES, board);
 			if (figureMoves != null && !(fig instanceof King)) {
 				for (Move m : figureMoves) {
 					if (m.getEatenFigure() != null) {
@@ -329,7 +329,7 @@ public class AIMove implements Runnable {
 
 		// Finds the number of attacks around enemy king, including his allied
 		// pieces
-		for (Move m : enemyKing.getAllMoves(MoveFilter.ALL_POSSIBILITIES)) {
+		for (Move m : enemyKing.getAllMoves(MoveFilter.ALL_POSSIBILITIES, board)) {
 			if (board.isUnderAttack(m.getDestination(), m.getFigure().isWhiteFigure())) {
 				afterAttacksAroundEnemyKing++;
 			}

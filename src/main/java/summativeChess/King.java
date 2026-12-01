@@ -10,20 +10,20 @@ public class King extends Figure {
 	}
 
 	@Override
-	protected List<Move> getAllPossibilities() {
-		Board board = Board.getBoard();
+	protected List<Move> getAllPossibilities(Board board) {
+
 		Square currentSquare = board.whereAmI(this);
 
 		List<Move> possibilities = new ArrayList<Move>();
 
-		addIfOnBoard(possibilities, board.getNextSquare(currentSquare, 0, 1)); // Up
-		addIfOnBoard(possibilities, board.getNextSquare(currentSquare, 1, 1)); // Up-Right
-		addIfOnBoard(possibilities, board.getNextSquare(currentSquare, -1, 1)); // Up-Left
-		addIfOnBoard(possibilities, board.getNextSquare(currentSquare, 1, 0)); // Right
-		addIfOnBoard(possibilities, board.getNextSquare(currentSquare, -1, 0)); // Left
-		addIfOnBoard(possibilities, board.getNextSquare(currentSquare, 1, -1)); // Down-Right
-		addIfOnBoard(possibilities, board.getNextSquare(currentSquare, -1, -1)); // Down-Left
-		addIfOnBoard(possibilities, board.getNextSquare(currentSquare, 0, -1)); // Down
+		addIfOnBoard(possibilities, currentSquare, board.getNextSquare(currentSquare, 0, 1)); // Up
+		addIfOnBoard(possibilities, currentSquare, board.getNextSquare(currentSquare, 1, 1)); // Up-Right
+		addIfOnBoard(possibilities, currentSquare, board.getNextSquare(currentSquare, -1, 1)); // Up-Left
+		addIfOnBoard(possibilities, currentSquare, board.getNextSquare(currentSquare, 1, 0)); // Right
+		addIfOnBoard(possibilities, currentSquare, board.getNextSquare(currentSquare, -1, 0)); // Left
+		addIfOnBoard(possibilities, currentSquare, board.getNextSquare(currentSquare, 1, -1)); // Down-Right
+		addIfOnBoard(possibilities, currentSquare, board.getNextSquare(currentSquare, -1, -1)); // Down-Left
+		addIfOnBoard(possibilities, currentSquare, board.getNextSquare(currentSquare, 0, -1)); // Down
 
 		// Castling
 		if (!isHasMoven() && (currentSquare == board.getSquare(5, 1) || currentSquare == board.getSquare(5, 8))) {

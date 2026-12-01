@@ -789,11 +789,12 @@ public class ChessFrame extends JFrame implements ActionListener {
 	 * @author Dennis Krasnov @param none @return none @throws none
 	 */
 	public void updateBoard() {
+		Board board = Board.getBoard();
 		// Updates each button individually
 		for (Component c : boardPanel.getComponents()) {
 			if (c instanceof SquareButton) {
 				SquareButton b = (SquareButton) c;
-				b.updateButton();
+				b.updateButton(board);
 			}
 		}
 		// Setting screamer text
@@ -850,8 +851,8 @@ public class ChessFrame extends JFrame implements ActionListener {
 				if (((SquareButton) c).getSquare().getFigure() != null && ((SquareButton) c).getSquare().getFigure()
 						.isWhiteFigure() == Board.getBoard().isWhiteMove()) {
 					if (Board.getBoard().getSelectedSquare() == null
-							&& ((SquareButton) c).getSquare().getFigure().getAllMoves(MoveFilter.VALID_MOVES) != null
-							&& ((SquareButton) c).getSquare().getFigure().getAllMoves(MoveFilter.VALID_MOVES).size() > 0) {
+							&& ((SquareButton) c).getSquare().getFigure().getAllMoves(MoveFilter.VALID_MOVES, board) != null
+							&& ((SquareButton) c).getSquare().getFigure().getAllMoves(MoveFilter.VALID_MOVES, board).size() > 0) {
 						if (SettingsFrame.isShowHighlight()) {
 							if (((SquareButton) c).getSquare().isBlack()) {
 								c.setBackground(BLACK_SQUARE_HASMOVES); // Dark

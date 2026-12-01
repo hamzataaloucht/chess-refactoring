@@ -36,8 +36,8 @@ class SquareButton extends JButton {
 	 * 
 	 * @author Dennis Krasnov @param none @return none @throws
 	 */
-	public void updateButton() {
-		Square selectedSquare = Board.getBoard().getSelectedSquare();
+	public void updateButton(Board board) {
+		Square selectedSquare = board.getSelectedSquare();
 
 		// Settig as the default board
 		if (square.isBlack()) {
@@ -60,7 +60,7 @@ class SquareButton extends JButton {
 		} else if (selectedSquare != null && selectedSquare.getFigure() != null
 				&& (selectedSquare.getFigure() instanceof Figure)) {
 			boolean found = false;
-			for (Move move : selectedSquare.getFigure().getAllMoves(MoveFilter.VALID_MOVES)) {
+			for (Move move : selectedSquare.getFigure().getAllMoves(MoveFilter.VALID_MOVES, board)) {
 				if (!found && move.getDestination() == this.getSquare() && move.getTypeOfTurn() == MoveType.ATTACK) {
 					found = true;
 				}
@@ -77,7 +77,7 @@ class SquareButton extends JButton {
 			}
 			found = false;
 			boolean castle = false;
-			for (Move move : selectedSquare.getFigure().getAllMoves(MoveFilter.VALID_MOVES)) {
+			for (Move move : selectedSquare.getFigure().getAllMoves(MoveFilter.VALID_MOVES, board)) {
 				if (!found && move.getDestination() == this.getSquare() && (move.getTypeOfTurn() == MoveType.MOVE
 						|| move.getTypeOfTurn() == MoveType.CASTLE_LEFT || move.getTypeOfTurn() == MoveType.CASTLE_RIGHT)) {
 					found = true;

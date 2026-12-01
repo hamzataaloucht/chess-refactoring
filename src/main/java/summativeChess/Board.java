@@ -211,8 +211,8 @@ public class Board {
 			for (int v = 0; v < 8; v++) {
 				Figure piece = grid[h][v].getFigure();
 				if (piece != null && piece.isWhiteFigure() != victimIsWhite
-						&& piece.getAllMoves(MoveFilter.ATTACKABLE_SQUARES) != null) {
-					enemyMoves.addAll(piece.getAllMoves(MoveFilter.ATTACKABLE_SQUARES));
+						&& piece.getAllMoves(MoveFilter.ATTACKABLE_SQUARES, this) != null) {
+					enemyMoves.addAll(piece.getAllMoves(MoveFilter.ATTACKABLE_SQUARES, this));
 				}
 			}
 		}
@@ -478,7 +478,7 @@ public class Board {
 					for (Square square : row) {
 						if (square.getFigure() != null && square.getFigure().isWhiteFigure() != whiteMove) {
 							square.getFigure().resetValidMoves();
-							List<Move> enemyFigureMoves = square.getFigure().getAllMoves(MoveFilter.VALID_MOVES);
+							List<Move> enemyFigureMoves = square.getFigure().getAllMoves(MoveFilter.VALID_MOVES, this);
 							if (enemyFigureMoves != null) {
 								enemyValidMoves.addAll(enemyFigureMoves);
 							}

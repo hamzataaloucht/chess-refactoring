@@ -67,7 +67,7 @@ public abstract class Figure {
 	 * @return List<Move> all possibilities for a figure's move
 	 * @throws none
 	 */
-	protected abstract List<Move> getAllPossibilities();
+	protected abstract List<Move> getAllPossibilities(Board board);
 
 	/**
 	 * Will return a specified type of moves for a figure Dependency: List, Move
@@ -76,13 +76,14 @@ public abstract class Figure {
 	 * @author Dennis Krasnov
 	 * @param filter
 	 *            which kind of moves to return
+	 * @param board the board used to calculate the moves
 	 * @return List<Move> moves of a certain kind for a figure
 	 */
-	public List<Move> getAllMoves(MoveFilter filter) {
-		if (Board.getBoard().endOfGame) {
+	public List<Move> getAllMoves(MoveFilter filter, Board board) {
+		if (board.endOfGame) {
 			return null;
 		}
-		List<Move> posibilities = getAllPossibilities();
+		List<Move> posibilities = getAllPossibilities(board);
 		switch (filter) {
 		case ALL_POSSIBILITIES:
 			return posibilities;
@@ -90,7 +91,7 @@ public abstract class Figure {
 			// Caching valid moves, as this way it won't have to be recalcuated
 			// every time
 			if (validMoves == null) {
-				validMoves = extractValidMoves(posibilities);
+				validMoves = extractValidMoves(posibilities, board);
 			}
 			return validMoves;
 		default: // ATTACKABLE_SQUARES
@@ -108,11 +109,11 @@ public abstract class Figure {
 	 * @return List<Move> valid moves for figure
 	 * @throws none
 	 */
-	private List<Move> extractValidMoves(List<Move> allPossibilities) {
+	private List<Move> extractValidMoves(List<Move> allPossibilities, Board board) {
 		List<Move> valid = new ArrayList<Move>();
 		for (Move move : allPossibilities) {
 			if (move.getTypeOfTurn() != MoveType.ALLIED_ATTACK) {
-				if (Board.getBoard().isMoveValid(move)) {
+				if (board.isMoveValid(move)) {
 					move.setScore(score);
 					valid.add(move);
 				}
@@ -156,9 +157,9 @@ public abstract class Figure {
 	 * @return none
 	 * @throws none
 	 */
-	protected void addIfOnBoard(List<Move> list, Square square) {
+	protected void addIfOnBoard(List<Move> list, Square currentSquare, Square square) {
 		if (square != null) {
-			list.add(new Move(this, Board.getBoard().whereAmI(this), square));
+			list.add(new Move(this, currentSquare, square));
 		}
 	}
 
@@ -202,9 +203,7 @@ public abstract class Figure {
 	 * @throws Won't
 	 *             go outside of board
 	 */
-	protected void addLineToList(List<Move> possibilities, Square currentSquare, int moveH, int moveV) {
-		// Instance of board
-		Board board = Board.getBoard();
+	protected void addLineToList(List<Move> possibilities, Square currentSquare, int moveH, int moveV, Board board) {
 		// Used to go on until path is no longer clear
 		boolean pathIsClear = true;
 		// Position of square

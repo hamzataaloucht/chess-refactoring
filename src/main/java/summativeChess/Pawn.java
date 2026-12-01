@@ -10,8 +10,8 @@ public class Pawn extends Figure {
 	}
 
 	@Override
-	protected List<Move> getAllPossibilities() {
-		Board board = Board.getBoard();
+	protected List<Move> getAllPossibilities(Board board) {
+
 		Square currentSquare = board.whereAmI(this);
 
 		List<Move> possibilities = new ArrayList<Move>();
@@ -28,21 +28,21 @@ public class Pawn extends Figure {
 		}
 		Square nextSquare = board.getNextSquare(currentSquare, 0, vMove);
 		if (nextSquare != null && nextSquare.getFigure() == null) {
-			addIfOnBoard(possibilities, nextSquare); // Forward
+			addIfOnBoard(possibilities, currentSquare, nextSquare); // Forward
 		}
 		nextSquare = board.getNextSquare(currentSquare, 1, vMove);
 		if (nextSquare != null) {
-			addIfOnBoard(possibilities, nextSquare); // Forward-Right
+			addIfOnBoard(possibilities, currentSquare, nextSquare); // Forward-Right
 		}
 		nextSquare = board.getNextSquare(currentSquare, -1, vMove);
 		if (nextSquare != null) {
-			addIfOnBoard(possibilities, nextSquare); // Forward-Left
+			addIfOnBoard(possibilities, currentSquare, nextSquare); // Forward-Left
 		}
 		// If there are no figures and at initial location
 		nextSquare = board.getNextSquare(currentSquare, 0, vMove + vMove);
 		if (currentSquare.getVPos() == initialVerticalPos
 				&& board.getNextSquare(currentSquare, 0, vMove).getFigure() == null && nextSquare.getFigure() == null) {
-			addIfOnBoard(possibilities, nextSquare); // Forward-Forward
+			addIfOnBoard(possibilities, currentSquare, nextSquare); // Forward-Forward
 		}
 		return possibilities;
 	}
