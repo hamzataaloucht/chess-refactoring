@@ -39,11 +39,10 @@ public class Square {
 	 * Dependency: Board, Move, Figure Date created: 10 January 2016 Last
 	 * modified: 11 January 2016
 	 * 
-	 * @author Dennis Krasnov @param none @return none @throws
+	 * @author Dennis Krasnov
+	 * @param board the board the clicked square belongs to
 	 */
-	public void onClick() {
-		// Instance of board
-		Board board = Board.getBoard();
+	public void onClick(Board board) {
 		// Already selected square
 		Square alreadySelected = board.getSelectedSquare();
 		if (alreadySelected != null) {

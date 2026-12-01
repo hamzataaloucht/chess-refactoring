@@ -157,9 +157,9 @@ public abstract class Figure {
 	 * @return none
 	 * @throws none
 	 */
-	protected void addIfOnBoard(List<Move> list, Square currentSquare, Square square) {
+	protected void addIfOnBoard(List<Move> list, Square currentSquare, Square square, int turn) {
 		if (square != null) {
-			list.add(new Move(this, currentSquare, square));
+			list.add(new Move(this, currentSquare, square, turn));
 		}
 	}
 
@@ -213,7 +213,7 @@ public abstract class Figure {
 			square = board.getNextSquare(square, moveH, moveV);
 			// To stop from going outside of board
 			if (square != null) {
-				possibilities.add(new Move(currentSquare.getFigure(), currentSquare, square));
+				possibilities.add(new Move(currentSquare.getFigure(), currentSquare, square, board.getTurn()));
 				// To go on while squares are not occupied
 				pathIsClear = square.getFigure() == null;
 			} else {

@@ -547,7 +547,7 @@ public class ChessFrame extends JFrame implements ActionListener {
 			}
 			SquareButton btn = (SquareButton) e.getSource();
 			Square square = btn.getSquare();
-			square.onClick(); // Update game data
+			square.onClick(Board.getBoard()); // Update game data
 			updateBoard();
 		}
 	}

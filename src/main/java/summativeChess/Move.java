@@ -32,13 +32,11 @@ public class Move {
 	private boolean stalemate = false;
 
 	// Data constructor
-	public Move(Figure figure, Square start, Square destination) {
-		Board board = Board.getBoard();
-
+	public Move(Figure figure, Square start, Square destination, int turn) {
 		this.figure = figure;
 		this.start = start;
 		this.destination = destination;
-		turn = board.getTurn();
+		this.turn = turn;
 		white = figure.isWhiteFigure();
 
 		// Setting type of turn
@@ -71,7 +69,7 @@ public class Move {
 	}
 
 	// String constructor (from history)
-	public Move(String line) {
+	public Move(String line, Board board) {
 
 		// Is figure white or not
 		if (line.charAt(1) == ' ') {
@@ -87,35 +85,35 @@ public class Move {
 		if (line.length() >= dash + 4 && line.substring(dash - 1, dash + 4).equals("0-0-0")) {
 			typeOfTurn = MoveType.CASTLE_LEFT;
 			if(white) {
-				start = Board.getBoard().getSquare(5, 1);
-				destination = Board.getBoard().getSquare(3, 1);
+				start = board.getSquare(5, 1);
+				destination = board.getSquare(3, 1);
 			}
 			else {
-				start = Board.getBoard().getSquare(5, 8);
-				destination = Board.getBoard().getSquare(3, 8);
+				start = board.getSquare(5, 8);
+				destination = board.getSquare(3, 8);
 			}
 		} else if (line.substring(dash - 1, dash + 2).equals("0-0")) {
 			typeOfTurn = MoveType.CASTLE_RIGHT;
 			if(white) {
-				start = Board.getBoard().getSquare(5, 1);
-				destination = Board.getBoard().getSquare(7, 1);
+				start = board.getSquare(5, 1);
+				destination = board.getSquare(7, 1);
 			}
 			else {
-				start = Board.getBoard().getSquare(5, 8);
-				destination = Board.getBoard().getSquare(7, 8);
+				start = board.getSquare(5, 8);
+				destination = board.getSquare(7, 8);
 			}
 		} else {
 			// Start location
 			int h = returnColumbFromLetter(line.charAt(dash - 2));
 			int v = Integer.parseInt("" + line.charAt(dash - 1));
 
-			start = Board.getBoard().getSquare(h, v);
+			start = board.getSquare(h, v);
 
 			// End location
 			h = returnColumbFromLetter(line.charAt(dash + 1));
 			v = Integer.parseInt("" + line.charAt(dash + 2));
 
-			destination = Board.getBoard().getSquare(h, v);
+			destination = board.getSquare(h, v);
 		}
 
 		// Setting type of turns (only 1 at a time)
@@ -133,7 +131,7 @@ public class Move {
 
 		// Setting figure, turn, eaten figure if any
 		figure = start.getFigure();
-		turn = Board.getBoard().getTurn();
+		turn = board.getTurn();
 		if (destination.getFigure() != null) {
 			eatenFigure = destination.getFigure();
 		}

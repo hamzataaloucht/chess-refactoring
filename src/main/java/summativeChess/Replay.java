@@ -97,7 +97,7 @@ public class Replay implements Runnable {
 			// Reads an plays out game
 			Board.getBoard().endOfGame = false;
 			while (line != null && !stopLoop && !Board.getBoard().endOfGame) {
-				Move move = new Move(line);
+				Move move = new Move(line, Board.getBoard());
 				Board.getBoard().performMove(move);
 				ChessFrame.getChessFrame().updateBoard();
 				try {
