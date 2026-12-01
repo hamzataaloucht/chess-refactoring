@@ -5,25 +5,17 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 
 /**
- * Parent class for tests that use the board.
- * The original code has only one shared board (a singleton),
- * so it is reset to the starting position before every test.
+ * Provides a fresh board in the starting position for each test.
  */
 abstract class BoardTestBase {
 
-    private static final Board SHARED_BOARD = new Board();
     protected Board board;
 
     @BeforeEach
-    void resetBoard() {
-        board = SHARED_BOARD;
+    void createBoard() {
+        board = new Board();
         board.setWhiteAI(false);
         board.setBlackAI(false);
-        board.setWhiteMove(true);
-        board.setEndOfGame(false);
-        board.resetTurn();
-        board.clearHistoryArray();
-        board.resetPieceLocation();
     }
 
     /** Removes every piece from the board. */
