@@ -60,13 +60,15 @@ public class ChessFrame extends JFrame implements ActionListener {
 	private static final Color BLACK_SQUARE_HASMOVES = new Color(70, 131, 193);
 
 	private final Board board;
+	private final Settings options;
 
 	// Turn timer (optional)
 	private Timer timer;
 
 	public static void main(String[] args) {
 		Board board = new Board();
-		ChessFrame frame = new ChessFrame(board);
+		Settings options = new Settings();
+		ChessFrame frame = new ChessFrame(board, options);
 		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 	}
 
@@ -91,7 +93,7 @@ public class ChessFrame extends JFrame implements ActionListener {
 	// Replay that plays out turns
 	private Replay replayRunner;
 
-	private final SoundPlayer soundPlayer = new SoundPlayer();
+	private final SoundPlayer soundPlayer;
 
 	// Thread that runs the replay
 	private Thread replayThread;
@@ -99,10 +101,12 @@ public class ChessFrame extends JFrame implements ActionListener {
 	// Instance of SettingsFrame
 	private SettingsFrame settings;
 
-	public ChessFrame(Board board) {
+	public ChessFrame(Board board, Settings options) {
 		// Setting the title
 		super("Chess by Dennis Krasnov");
 		this.board = board;
+		this.options = options;
+		soundPlayer = new SoundPlayer(options);
 
 		JPanel pane = (JPanel) getContentPane();
 		JPanel leftPane = new JPanel();
@@ -142,13 +146,13 @@ public class ChessFrame extends JFrame implements ActionListener {
 
 		menuBar.add(file);
 
-		JMenu options = new JMenu("Options");
+		JMenu optionsMenu = new JMenu("Options");
 
 		JMenuItem settings = new JMenuItem("Settings");
 		settings.addActionListener(this);
-		options.add(settings);
+		optionsMenu.add(settings);
 
-		menuBar.add(options);
+		menuBar.add(optionsMenu);
 
 		JMenu help = new JMenu("Help");
 
@@ -315,7 +319,7 @@ public class ChessFrame extends JFrame implements ActionListener {
 
 		board.addListener(soundPlayer);
 		board.addListener(new WindowGameListener());
-		board.setPromotionHandler(new DialogPromotionHandler(board));
+		board.setPromotionHandler(new DialogPromotionHandler(board, options));
 		setVisible(true);
 
 	}
@@ -334,7 +338,7 @@ public class ChessFrame extends JFrame implements ActionListener {
 			sidePanelLayout.show(sidePanel, "NewGame");
 			// getBoardPanel().setEnabled(false);
 			setBoardEnabled(false);
-			SettingsFrame.resetOptions();
+			options.reset();
 			updateBoard();
 		} else if (action.equals("Save")) {
 			// Saves games with file chooser, must be a .chess file
@@ -440,7 +444,7 @@ public class ChessFrame extends JFrame implements ActionListener {
 		} else if (action.equals("Settings")) {
 			// Opens settings frame
 			if (settings == null || !settings.isVisible()) {
-				settings = new SettingsFrame(board, this);
+				settings = new SettingsFrame(board, this, options);
 				settings.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 			} else {
 				settings.toFront();
@@ -467,7 +471,7 @@ public class ChessFrame extends JFrame implements ActionListener {
 					e1.printStackTrace();
 				}
 
-				SettingsFrame.resetOptions();
+				options.reset();
 				replayRunner = null;
 
 				if (newGamePanel.getTimerMinutes() == 0) {
@@ -560,7 +564,7 @@ public class ChessFrame extends JFrame implements ActionListener {
 
 		@Override
 		public void onTurnChanged(boolean whiteToMove) {
-			if (SettingsFrame.isRotateBoard() && !board.isWhiteAI() && !board.isBlackAI()) {
+			if (options.isRotateBoard() && !board.isWhiteAI() && !board.isBlackAI()) {
 				onEventThread(ChessFrame.this::rotateBoard);
 			}
 		}
@@ -680,7 +684,7 @@ public class ChessFrame extends JFrame implements ActionListener {
 			for (int j = 1; j <= 8; j++) {
 				Square square = board.getSquare(j, 9 - i); // new Square( j, 9 -
 															// i );
-				SquareButton squareButton = new SquareButton(square);
+				SquareButton squareButton = new SquareButton(square, options);
 				squareButton.addActionListener(this);
 				boardPanel.add(squareButton);
 			}
@@ -805,7 +809,7 @@ public class ChessFrame extends JFrame implements ActionListener {
 			if (c instanceof SquareButton) {
 				Figure fig = ((SquareButton) c).getSquare().getFigure();
 				if (fig != null) {
-					((AbstractButton) c).setIcon(fig.getFigureIcon());
+					((AbstractButton) c).setIcon(fig.getFigureIcon(options.getTheme()));
 				} else {
 					((AbstractButton) c).setIcon(null);
 				}
@@ -821,7 +825,7 @@ public class ChessFrame extends JFrame implements ActionListener {
 					if (board.getSelectedSquare() == null
 							&& ((SquareButton) c).getSquare().getFigure().getAllMoves(MoveFilter.VALID_MOVES, board) != null
 							&& ((SquareButton) c).getSquare().getFigure().getAllMoves(MoveFilter.VALID_MOVES, board).size() > 0) {
-						if (SettingsFrame.isShowHighlight()) {
+						if (options.isShowHighlight()) {
 							if (((SquareButton) c).getSquare().isBlack()) {
 								c.setBackground(BLACK_SQUARE_HASMOVES); // Dark
 																		// blue

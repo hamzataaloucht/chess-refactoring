@@ -33,6 +33,7 @@ public abstract class Figure {
 	private boolean isImportant;
 	// Icon for figure, displayed on board
 	private ImageIcon icon;
+	private String iconTheme;
 	// The score for the figure, used to find which turns are best
 	private int score;
 	// All valid moves for this figure for cache
@@ -175,10 +176,10 @@ public abstract class Figure {
 	 *             there is no icon or the theme has changed, it will fetch the
 	 *             new icon, otherwise it will simply fetch to save resources
 	 */
-	public ImageIcon getFigureIcon() {
-		if (icon == null || themeChanged) {
+	public ImageIcon getFigureIcon(String theme) {
+		if (icon == null || themeChanged || !theme.equals(iconTheme)) {
 			// Putting together the file name
-			String filename = "/summativeChess/img/" + SettingsFrame.getTheme().toLowerCase() + "/";
+			String filename = "/summativeChess/img/" + theme.toLowerCase() + "/";
 			if (whiteFigure) {
 				filename += "w";
 			} else {
@@ -187,6 +188,7 @@ public abstract class Figure {
 			filename += code.toLowerCase() + ".png";
 			// Setting new icon
 			icon = new ImageIcon(getClass().getResource(filename));
+			iconTheme = theme;
 		}
 		return icon;
 	}

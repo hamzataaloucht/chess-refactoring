@@ -10,6 +10,7 @@ import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.UnsupportedAudioFileException;
 
 final class SoundPlayer implements GameListener {
+	private final Settings options;
 	private final Clip biteSound = openClip("bite");
 	private final Clip checkmateSound = openClip("tadaa");
 	private final Clip moveSound = openClip("move");
@@ -17,9 +18,13 @@ final class SoundPlayer implements GameListener {
 	private final Clip stalemateSound = openClip("trombone");
 	private final Clip castlingSound = openClip("castle");
 
+	SoundPlayer(Settings options) {
+		this.options = options;
+	}
+
 	@Override
 	public void onMovePerformed(Move move) {
-		if (!SettingsFrame.isSoundEffects()) {
+		if (!options.isSoundEffects()) {
 			return;
 		}
 		if (move.isCheckmate()) {

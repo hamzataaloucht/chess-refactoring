@@ -15,9 +15,11 @@ class SquareButton extends JButton {
 	private static final Color WHITE_SQUARE_ATTACK = new Color(225, 166, 165);
 	// Square that is attached to the button
 	private Square square;
+	private final Settings options;
 
-	public SquareButton(Square square) {
+	public SquareButton(Square square, Settings options) {
 		this.square = square;
+		this.options = options;
 		setBorder(null);
 		setFocusPainted(false);
 	}
@@ -66,7 +68,7 @@ class SquareButton extends JButton {
 				}
 			}
 			if (found) {
-				if (SettingsFrame.isShowHighlight()) {
+				if (options.isShowHighlight()) {
 					// Attacked colour
 					if (square.isBlack()) {
 						setBackground(BLACK_SQUARE_ATTACK); // Dark red
@@ -87,7 +89,7 @@ class SquareButton extends JButton {
 				}
 			}
 			if (found) {
-				if (SettingsFrame.isShowHighlight()) {
+				if (options.isShowHighlight()) {
 					// Move text
 					if(castle) {
 						setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 24));

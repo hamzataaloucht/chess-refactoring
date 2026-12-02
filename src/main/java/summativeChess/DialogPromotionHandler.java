@@ -6,15 +6,17 @@ import javax.swing.SwingUtilities;
 
 final class DialogPromotionHandler implements PromotionHandler {
 	private final Board board;
+	private final Settings options;
 
-	DialogPromotionHandler(Board board) {
+	DialogPromotionHandler(Board board, Settings options) {
 		this.board = board;
+		this.options = options;
 	}
 
 	@Override
 	public void promote(Square destination, boolean white) {
 		Player player = white ? board.getWhitePlayer() : board.getBlackPlayer();
-		Runnable showDialog = () -> new PromotionDialog(destination, white, player.getName());
+		Runnable showDialog = () -> new PromotionDialog(destination, white, player.getName(), options);
 		if (SwingUtilities.isEventDispatchThread()) {
 			showDialog.run();
 			return;
