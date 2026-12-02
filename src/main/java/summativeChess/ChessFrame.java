@@ -25,7 +25,6 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 
-import javax.swing.AbstractButton;
 import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
 import javax.swing.ImageIcon;
@@ -61,6 +60,7 @@ public class ChessFrame extends JFrame implements ActionListener {
 
 	private final Board board;
 	private final Settings options;
+	private final PieceIcons pieceIcons;
 
 	// Turn timer (optional)
 	private Timer timer;
@@ -106,6 +106,7 @@ public class ChessFrame extends JFrame implements ActionListener {
 		super("Chess by Dennis Krasnov");
 		this.board = board;
 		this.options = options;
+		pieceIcons = new PieceIcons(options);
 		soundPlayer = new SoundPlayer(options);
 
 		JPanel pane = (JPanel) getContentPane();
@@ -319,7 +320,7 @@ public class ChessFrame extends JFrame implements ActionListener {
 
 		board.addListener(soundPlayer);
 		board.addListener(new WindowGameListener());
-		board.setPromotionHandler(new DialogPromotionHandler(board, options));
+		board.setPromotionHandler(new DialogPromotionHandler(board, pieceIcons));
 		setVisible(true);
 
 	}
@@ -684,7 +685,7 @@ public class ChessFrame extends JFrame implements ActionListener {
 			for (int j = 1; j <= 8; j++) {
 				Square square = board.getSquare(j, 9 - i); // new Square( j, 9 -
 															// i );
-				SquareButton squareButton = new SquareButton(square, options);
+				SquareButton squareButton = new SquareButton(square, options, pieceIcons);
 				squareButton.addActionListener(this);
 				boardPanel.add(squareButton);
 			}
@@ -803,19 +804,6 @@ public class ChessFrame extends JFrame implements ActionListener {
 		if (player1.getMinutes() > 0 || player2.getMinutes() > 0) {
 			setTimerText();
 		}
-
-		// Sets correct icon for each button, sets as updated theme
-		for (Component c : boardPanel.getComponents()) {
-			if (c instanceof SquareButton) {
-				Figure fig = ((SquareButton) c).getSquare().getFigure();
-				if (fig != null) {
-					((AbstractButton) c).setIcon(fig.getFigureIcon(options.getTheme()));
-				} else {
-					((AbstractButton) c).setIcon(null);
-				}
-			}
-		}
-		Figure.themeChanged = false;
 
 		// Sets to correct move highlight, if any
 		for (Component c : boardPanel.getComponents()) {

@@ -16,16 +16,14 @@ class SquareButton extends JButton {
 	// Square that is attached to the button
 	private Square square;
 	private final Settings options;
+	private final PieceIcons pieceIcons;
 
-	public SquareButton(Square square, Settings options) {
+	public SquareButton(Square square, Settings options, PieceIcons pieceIcons) {
 		this.square = square;
 		this.options = options;
+		this.pieceIcons = pieceIcons;
 		setBorder(null);
 		setFocusPainted(false);
-	}
-
-	private void drawSymbol(Figure figure) {
-		setText("");
 	}
 
 	public Square getSquare() {
@@ -50,7 +48,8 @@ class SquareButton extends JButton {
 		setText("");
 		setForeground(Color.BLACK);
 
-		drawSymbol(square.getFigure());
+		Figure figure = square.getFigure();
+		setIcon(figure == null ? null : pieceIcons.iconFor(figure));
 		if (selectedSquare == square) {
 			// Selected colour
 			if (square.isBlack()) {

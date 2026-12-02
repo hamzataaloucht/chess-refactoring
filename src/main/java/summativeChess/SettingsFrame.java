@@ -201,7 +201,6 @@ public class SettingsFrame extends JFrame implements ActionListener {
 		} else {
 			// Theme dropdown
 			options.setTheme(themeDropDown.getItemAt(themeDropDown.getSelectedIndex()).toString());
-			Figure.themeChanged = true;
 		}
 		updateButtons();
 		frame.updateBoard();
