@@ -7,15 +7,15 @@
 package summativeChess;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 public class AIMove implements Runnable {
 
 	private final Board board;
 	// Scores the moves; null means it is chosen from the player's difficulty
 	private final MoveEvaluator fixedEvaluator;
-	// The evaluator used for the current turn
-	private MoveEvaluator evaluator;
 
 	/** A computer move that scores moves with the weights of the player's difficulty. */
 	public AIMove(Board board) {
@@ -37,7 +37,7 @@ public class AIMove implements Runnable {
 	 */
 	@Override
 	public void run() {
-		evaluator = chooseEvaluator();
+		MoveEvaluator evaluator = chooseEvaluator();
 
 		// Adds a "think" time for the computer
 		try {
@@ -52,57 +52,41 @@ public class AIMove implements Runnable {
 
 		// Tells the listeners the computer is thinking (the window locks the board)
 		board.fireAiThinking(true);
-		// Finds all of my figures
-		ArrayList<Figure> myFigures = new ArrayList<Figure>();
-		for (int h = 1; h <= 8; h++) {
-			for (int v = 1; v <= 8; v++) {
-				Figure figure = board.getSquare(h, v).getFigure();
-				if (figure != null && figure.isWhiteFigure() == board.isWhiteMove()) {
-					myFigures.add(figure);
-				}
-			}
+		Optional<Move> bestMove;
+		try {
+			bestMove = chooseMove(evaluator);
+		} finally {
+			board.fireAiThinking(false);
 		}
-
-		// Finds all of his figure's moves
-		List<Move> myMoves = new ArrayList<Move>();
-		for (Figure f : myFigures) {
-			if (f.getAllMoves(MoveFilter.VALID_MOVES, board) != null && f.getAllMoves(MoveFilter.VALID_MOVES, board).size() != 0) {
-				myMoves.addAll(f.getAllMoves(MoveFilter.VALID_MOVES, board));
-			}
-		}
-		// Sorts the moves from smallest to largest (largest = best move)
-		myMoves = insertionSort(myMoves);
-
-		// Tells the listeners the computer is done thinking (the window unlocks the board)
-		board.fireAiThinking(false);
 		if (!board.isEndOfGame()) {
-			// Performs the last (best) move
-			board.performMove(myMoves.get(myMoves.size() - 1));
+			bestMove.ifPresent(board::performMove);
 		}
 		board.fireBoardChanged();
 	}
 
-	/**
-	 * Insertion sorts a list of moves Dependency: ArrayList, Move Date created:
-	 * 18 December 2015 Last modified: 19 December 2015
-	 * 
-	 * @author Dennis Krasnov
-	 * @param list
-	 *            list that will be sorted
-	 * @return none
-	 * @throws none
-	 */
-	public List<Move> insertionSort(List<Move> list) {
-		List<Move> sortedMoves = new ArrayList<Move>();
-		int i, j; // Indices in array
-		for (j = 0; j < list.size(); j++) {
-			int otherScore = evaluator.score(list.get(j));
-			// Cycles through moves, finds location of "wall"
-			for (i = 0; i < sortedMoves.size() && evaluator.score(sortedMoves.get(i)) < otherScore; i++) {
+	Optional<Move> chooseMove() {
+		return chooseMove(chooseEvaluator());
+	}
+
+	private Optional<Move> chooseMove(MoveEvaluator evaluator) {
+		List<Move> candidates = new ArrayList<>();
+		for (int h = 1; h <= 8; h++) {
+			for (int v = 1; v <= 8; v++) {
+				Figure figure = board.getSquare(h, v).getFigure();
+				if (figure != null && figure.isWhiteFigure() == board.isWhiteMove()) {
+					List<Move> moves = figure.getAllMoves(MoveFilter.VALID_MOVES, board);
+					if (moves != null) {
+						candidates.addAll(moves);
+					}
+				}
 			}
-			sortedMoves.add(i, list.get(j));
 		}
-		return sortedMoves;
+		for (Move move : candidates) {
+			move.setScore(evaluator.score(move));
+		}
+		// A stable descending sort keeps the first candidate when scores tie.
+		candidates.sort(Comparator.comparingInt(Move::getScore).reversed());
+		return candidates.isEmpty() ? Optional.empty() : Optional.of(candidates.get(0));
 	}
 
 	/** Uses the given evaluator, or the weights of the difficulty of the side to move. */

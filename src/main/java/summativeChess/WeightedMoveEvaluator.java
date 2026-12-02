@@ -48,14 +48,14 @@ public class WeightedMoveEvaluator implements MoveEvaluator {
 		// being eaten, excluding the King
 		if (board.isUnderAttack(move.getStart(), move.getFigure().isWhiteFigure())) {
 			if (!board.isUnderAttack(move.getDestination(), move.getFigure().isWhiteFigure())) {
-				if (!(move.getFigure() instanceof King)) {
+				if (!move.getFigure().isImportant()) {
 					score += move.getFigure().getScore() * getWeight(difficulty.figureRisk);
 				}
 			}
 		}
 
 		// To discourage king moves
-		if (move.getFigure() instanceof King) {
+		if (move.getFigure().isImportant()) {
 			score -= getWeight(difficulty.kingLaziness);
 		}
 
@@ -80,8 +80,6 @@ public class WeightedMoveEvaluator implements MoveEvaluator {
 
 		// Adds on a dynamic positioning score
 		score += dynamicPositionScore(move);
-
-		move.setScore(score);
 
 		return score;
 	}
@@ -174,7 +172,7 @@ public class WeightedMoveEvaluator implements MoveEvaluator {
 				if (figure != null && figure.isWhiteFigure() == move.getFigure().isWhiteFigure()) {
 					myFigures.add(figure);
 				}
-				if (figure != null && figure instanceof King
+				if (figure != null && figure.isImportant()
 						&& figure.isWhiteFigure() != move.getFigure().isWhiteFigure()) {
 					enemyKing = figure;
 				}
@@ -184,7 +182,7 @@ public class WeightedMoveEvaluator implements MoveEvaluator {
 		// Finds each figure's potential attack worth, adds all to sum
 		for (Figure fig : myFigures) {
 			List<Move> figureMoves = fig.getAllMoves(MoveFilter.ATTACKABLE_SQUARES, board);
-			if (figureMoves != null && !(fig instanceof King)) {
+			if (figureMoves != null && !fig.isImportant()) {
 				for (Move m : figureMoves) {
 					if (m.getEatenFigure() != null) {
 						beforeSumOfAttacks += m.getEatenFigure().getScore();
@@ -210,7 +208,7 @@ public class WeightedMoveEvaluator implements MoveEvaluator {
 		// Finds each figure's potential attack worth, adds all to sum
 		for (Figure fig : myFigures) {
 			List<Move> figureMoves = fig.getAllMoves(MoveFilter.ATTACKABLE_SQUARES, board);
-			if (figureMoves != null && !(fig instanceof King)) {
+			if (figureMoves != null && !fig.isImportant()) {
 				for (Move m : figureMoves) {
 					if (m.getEatenFigure() != null) {
 						afterSumOfAttacks += m.getEatenFigure().getScore();
