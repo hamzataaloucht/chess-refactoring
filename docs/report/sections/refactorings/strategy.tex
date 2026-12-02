@@ -1,2 +1,60 @@
 \subsection{Strategy: AI difficulty}
-% Owner: Hamza
+
+\paragraph{The problem.}
+The computer player has four levels: passive, aggressive, easy and medium. In the original \texttt{AIMove} a level was an \texttt{int} (with the typo \texttt{AGGESSIVE}), and its behaviour was spread over nine parallel arrays such as \texttt{W\_CHECK = \{750, 5000, 1500, 1500\}}, all read with the same index. To understand one level you had to read one column across nine arrays, and adding a level meant editing all of them. \texttt{AIMove} also did three jobs at once: it ran the computer's turn, it scored every move, and it sorted the moves with its own insertion sort, which scored the same move again at every comparison. This is smell M15 in our diagnosis.
+
+\paragraph{What we changed.}
+We made three steps, each with the tests passing.
+\begin{enumerate}
+  \item The levels became an enum, \texttt{Difficulty}. Each value carries its own nine weights, so one line describes one level. \texttt{Difficulty.fromIndex} turns the number used by the slider and the save files into a level, so the file format did not change.
+  \item We applied the \textbf{Strategy} pattern to the scoring. A new interface \texttt{MoveEvaluator} has one method, \texttt{score(move)}. All the scoring code moved from \texttt{AIMove} to \texttt{WeightedMoveEvaluator}, which receives the board and a \texttt{Difficulty} in its constructor. \texttt{AIMove} only asks its evaluator for a score; it does not know how the score is computed.
+  \item \texttt{AIMove} now scores each move once and picks the best one with \texttt{Collections.max} and a comparator, instead of the insertion sort.
+\end{enumerate}
+
+\begin{lstlisting}[language=Java, caption={Before: a level is an index into nine arrays}]
+private static int[] W_CHECK       = { 750, 5000, 1500, 1500 };
+private static int[] W_POSITIONING = { 25, 75, 50, 50 };
+// ... seven more arrays
+score += getWeight(W_CHECK);   // reads W_CHECK[type]
+\end{lstlisting}
+
+\begin{lstlisting}[language=Java, caption={After: one line per level, and AIMove only knows the interface}]
+//         cost  risk  check  checkmate  position ...
+PASSIVE   (0, 1000, 1000,  750, 1000000, 25, ...),
+AGGRESSIVE(1, 1000,  500, 5000, 1000000, 75, ...),
+
+// AIMove
+Map<Move, Integer> scores = new IdentityHashMap<Move, Integer>();
+for (Move move : myMoves) {
+    scores.put(move, evaluator.score(move));
+}
+Move bestMove = Collections.max(myMoves,
+        Comparator.comparingInt(scores::get));
+\end{lstlisting}
+
+\paragraph{Roles in the pattern.}
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Role & Our class \\
+\midrule
+Context & \texttt{AIMove} \\
+Strategy (interface) & \texttt{MoveEvaluator} \\
+Concrete strategy & \texttt{WeightedMoveEvaluator} \\
+Test double & a fake evaluator in \texttt{AIMoveTest} \\
+Configuration & \texttt{Difficulty} (the weights of one level) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{../uml/strategy.png}
+  \caption{The Strategy design. \texttt{AIMove} uses a \texttt{MoveEvaluator}; by default it builds a \texttt{WeightedMoveEvaluator} with the difficulty of the player whose turn it is.}
+\end{figure}
+
+\paragraph{Tests.}
+Before changing anything we wrote \texttt{AIMoveTest}, which runs the real computer player on small positions for all four levels: it must take a queen that nobody defends, and it must play a mate in one when there is one. The scores have a random part of up to 10\%, so we chose positions where one move is clearly the best. These tests passed before and after each step. After the change we added a test that gives \texttt{AIMove} a fake evaluator which only likes the move a2--a3, and checks that the computer plays it. This test was impossible before, because the scoring could not be replaced. \texttt{DifficultyTest} checks that the slider numbers still map to the same levels.
+
+\paragraph{Why not something else.}
+We kept one weighted evaluator for the four levels instead of four evaluator classes, because the levels only differ in their numbers, not in their logic; four classes would repeat the same code. The interface is still useful: a stronger evaluator (for example one that looks two moves ahead) can be added without touching \texttt{AIMove}. \texttt{AIMove} went from about 300 lines to 100.
