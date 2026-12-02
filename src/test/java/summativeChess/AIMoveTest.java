@@ -67,6 +67,17 @@ class AIMoveTest extends BoardTestBase {
         assertFalse(board.getMoveHistory().get(1).getFigure().isWhiteFigure());
     }
 
+    @Test
+    void playsTheMoveWithTheBestScoreFromTheGivenEvaluator() {
+        Figure pawn = pieceAt(1, 2);
+        MoveEvaluator likesA3 = move -> move.getDestination() == board.getSquare(1, 3) ? 100 : 0;
+
+        new AIMove(board, likesA3).run();
+
+        assertSame(pawn, pieceAt(1, 3));
+        assertNull(pieceAt(1, 2));
+    }
+
     private Move moveTo(Figure figure, int h, int v) {
         for (Move move : figure.getAllMoves(MoveFilter.VALID_MOVES, board)) {
             if (move.getDestination() == board.getSquare(h, v)) {
