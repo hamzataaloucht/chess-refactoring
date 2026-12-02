@@ -1,0 +1,45 @@
+\subsection{Factory: creating pieces}
+
+\paragraph{The problem.}
+Chess pieces were created with \texttt{new King(...)}, \texttt{new Queen(...)} and so on in three different places: \texttt{Square.setUpPieces} (36 lines of \texttt{if} statements for the starting position), \texttt{Board} (when the computer promotes a pawn) and \texttt{PromotionDialog}. This is smell M11. Every one of these classes depended on all six piece classes, and a change in how pieces are created would have to be repeated in each place.
+
+\paragraph{What we changed.}
+We added a \textbf{factory}: one class, \texttt{PieceFactory}, that is the only place where pieces are created. It has two methods:
+\begin{itemize}
+  \item \texttt{create(type, white)} returns a new piece of the given kind and colour. The kinds are listed in a new enum, \texttt{PieceType};
+  \item \texttt{startingPiece(h, v)} returns the piece that stands on a square at the start of a game, or \texttt{null} if the square starts empty. The back row is written once, in chess order: rook, knight, bishop, queen, king, bishop, knight, rook.
+\end{itemize}
+The three places that created pieces now ask the factory.
+
+\begin{lstlisting}[language=Java, caption={Square before (shortened) and after}]
+// before: 36 lines like these
+if (v == 2 && h >= 1 && h <= 8) {
+    setFigure(new Pawn(true));
+} else if (v == 1 && (h == 1 || h == 8)) {
+    setFigure(new Rook(true));
+} // ...
+
+// after
+Figure piece = PieceFactory.startingPiece(getHPos(), getVPos());
+if (piece != null) {
+    setFigure(piece);
+}
+\end{lstlisting}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\linewidth]{../uml/factory.png}
+  \caption{The Factory design. The clients only know \texttt{PieceFactory}; only the factory knows the six concrete piece classes.}
+\end{figure}
+
+\paragraph{Which factory, and why.}
+This is the \emph{simple factory} form: one class with creation methods. We also considered the GoF \emph{Factory Method} and \emph{Abstract Factory} patterns, which create objects through subclasses. They fit when there are several families of products (for example, different piece sets for different chess variants). We have only one family, so those patterns would add classes without removing any smell.
+
+\paragraph{Tests.}
+Before switching the code to the factory, a test compared, for all 64 squares, the factory's starting position with the old \texttt{setUpPieces} code; they were identical. After the switch, \texttt{PieceFactoryTest} checks the real chess layout directly (the back rows in order, pawns on rows 2 and 7, nothing in the middle), and the starting-position tests still count 20 legal moves for each side.
+
+\paragraph{Teamwork note.}
+This change and the Observer change both rewrote the fields of \texttt{PromotionDialog} in parallel, which caused a merge conflict. We resolved it by keeping both ideas: the dialog receives its colour and player name from outside (from the Observer work) and creates its pieces through the factory. All tests passed after the merge.
+
+\paragraph{Result.}
+No class outside \texttt{PieceFactory} creates pieces anymore. \texttt{Square} no longer depends on the six piece classes, which should lower its coupling (CBO) in the final metrics.
