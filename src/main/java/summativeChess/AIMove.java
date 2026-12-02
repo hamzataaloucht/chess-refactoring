@@ -7,7 +7,11 @@
 package summativeChess;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class AIMove implements Runnable {
 
@@ -70,39 +74,19 @@ public class AIMove implements Runnable {
 				myMoves.addAll(f.getAllMoves(MoveFilter.VALID_MOVES, board));
 			}
 		}
-		// Sorts the moves from smallest to largest (largest = best move)
-		myMoves = insertionSort(myMoves);
+		// Scores each move once, then finds the move with the largest score
+		Map<Move, Integer> scores = new IdentityHashMap<Move, Integer>();
+		for (Move move : myMoves) {
+			scores.put(move, evaluator.score(move));
+		}
+		Move bestMove = Collections.max(myMoves, Comparator.comparingInt(scores::get));
 
 		// Tells the listeners the computer is done thinking (the window unlocks the board)
 		board.fireAiThinking(false);
 		if (!board.isEndOfGame()) {
-			// Performs the last (best) move
-			board.performMove(myMoves.get(myMoves.size() - 1));
+			board.performMove(bestMove);
 		}
 		board.fireBoardChanged();
-	}
-
-	/**
-	 * Insertion sorts a list of moves Dependency: ArrayList, Move Date created:
-	 * 18 December 2015 Last modified: 19 December 2015
-	 * 
-	 * @author Dennis Krasnov
-	 * @param list
-	 *            list that will be sorted
-	 * @return none
-	 * @throws none
-	 */
-	public List<Move> insertionSort(List<Move> list) {
-		List<Move> sortedMoves = new ArrayList<Move>();
-		int i, j; // Indices in array
-		for (j = 0; j < list.size(); j++) {
-			int otherScore = evaluator.score(list.get(j));
-			// Cycles through moves, finds location of "wall"
-			for (i = 0; i < sortedMoves.size() && evaluator.score(sortedMoves.get(i)) < otherScore; i++) {
-			}
-			sortedMoves.add(i, list.get(j));
-		}
-		return sortedMoves;
 	}
 
 	/** Uses the given evaluator, or the weights of the difficulty of the side to move. */
