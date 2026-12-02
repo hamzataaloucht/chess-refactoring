@@ -11,34 +11,8 @@ import java.util.List;
 
 public class AIMove implements Runnable {
 
-	// The four available difficulty levels
-	public static int PASSIVE = 0;
-	public static int AGGESSIVE = 1;
-	public static int EASY = 2;
-	public static int MEDIUM = 3;
-
-	// The cost of the figure weight
-	private static int[] W_FIGURE_COST = { 1000, 1000, 1000, 1000 };
-	// The risk of loosing the figure weight
-	private static int[] W_FIGURE_RISK = { 1000, 500, 750, 750 };
-	// The weight of scoring a check
-	private static int[] W_CHECK = { 750, 5000, 1500, 1500 };
-	// The weight of scoring a checkmate
-	private static int[] W_CHECKMATE = { 1000000, 1000000, 1000000, 1000000 };
-	// The weight of positioning in the middle of the board
-	private static int[] W_POSITIONING = { 25, 75, 50, 50 };
-	// The weight of reducing the enemies king's moves
-	private static int[] W_ATTACK_AROUND_ENEMY_KING = { 0, 0, 0, 500 };
-	// The weight of how many enemy figures a figure can attack if it moves onto
-	// that square
-	private static int[] W_ATTACK_ON_ENEMY_FIGURES = { 0, 0, 0, 5 };
-	// The weight of how much a King doesn't want to move
-	private static int[] W_KING_LAZINESS = { 0, 0, 0, 50 };
-	// The weight of exactly repeating a turn
-	private static int[] W_DISCOURAGE_REPEAT = { 0, 0, 0, 50 };
-
-	// The type of difficulty
-	private int type = -1;
+	// The difficulty of the side that is playing
+	private Difficulty difficulty;
 
 	private final Board board;
 
@@ -55,11 +29,8 @@ public class AIMove implements Runnable {
 	 */
 	@Override
 	public void run() {
-		if (board.isWhiteMove()) {
-			type = board.getWhitePlayer().getDifficulty();
-		} else {
-			type = board.getBlackPlayer().getDifficulty();
-		}
+		Player player = board.isWhiteMove() ? board.getWhitePlayer() : board.getBlackPlayer();
+		difficulty = Difficulty.fromIndex(player.getDifficulty());
 
 		// Adds a "think" time for the computer
 		try {
@@ -140,16 +111,16 @@ public class AIMove implements Runnable {
 		// If move eats a figure
 		if (move.getEatenFigure() != null) {
 			// Adds on the eaten figure's cost
-			score += move.getEatenFigure().getScore() * getWeight(W_FIGURE_COST);
+			score += move.getEatenFigure().getScore() * getWeight(difficulty.figureCost);
 			// If that square is also under attack, subtract the figure's risk
 			if (board.isUnderAttack(move.getDestination(), move.getFigure().isWhiteFigure())) {
-				score -= move.getFigure().getScore() * getWeight(W_FIGURE_RISK);
+				score -= move.getFigure().getScore() * getWeight(difficulty.figureRisk);
 			}
 
 		} else {
 			// If that square only under attack, subtract the figure's cost
 			if (board.isUnderAttack(move.getDestination(), move.getFigure().isWhiteFigure())) {
-				score -= move.getFigure().getScore() * getWeight(W_FIGURE_COST);
+				score -= move.getFigure().getScore() * getWeight(difficulty.figureCost);
 			}
 		}
 		// Adds on the figure's risk if if successfully gets out of danger from
@@ -157,33 +128,33 @@ public class AIMove implements Runnable {
 		if (board.isUnderAttack(move.getStart(), move.getFigure().isWhiteFigure())) {
 			if (!board.isUnderAttack(move.getDestination(), move.getFigure().isWhiteFigure())) {
 				if (!(move.getFigure() instanceof King)) {
-					score += move.getFigure().getScore() * getWeight(W_FIGURE_RISK);
+					score += move.getFigure().getScore() * getWeight(difficulty.figureRisk);
 				}
 			}
 		}
 
 		// To discourage king moves
 		if (move.getFigure() instanceof King) {
-			score -= getWeight(W_KING_LAZINESS);
+			score -= getWeight(difficulty.kingLaziness);
 		}
 
 		// To discourage repeat moves
 		if (board.getMoveHistory().size() - 2 > 0) {
 			Move previousMove = board.getMoveHistory().get(board.getMoveHistory().size() - 2);
 			if (move.getDestination() == previousMove.getStart()) {
-				score -= getWeight(W_DISCOURAGE_REPEAT);
+				score -= getWeight(difficulty.discourageRepeat);
 			}
 		}
 
 		// To value positioning
-		score += findSquareWorth(move.getDestination()) * getWeight(W_POSITIONING);
+		score += findSquareWorth(move.getDestination()) * getWeight(difficulty.positioning);
 		// To value check
 		if (move.isCheck()) {
-			score += getWeight(W_CHECK);
+			score += getWeight(difficulty.check);
 		}
 		// To value checkmate
 		if (move.isCheckmate()) {
-			score += getWeight(W_CHECKMATE);
+			score += getWeight(difficulty.checkmate);
 		}
 
 		// Adds on a dynamic positioning score
@@ -243,11 +214,11 @@ public class AIMove implements Runnable {
 	 * discourage repeat moves even further Dependency: Math Date created: 10
 	 * January 2016 Last modified: 11 January 2016
 	 * 
-	 * @author Dennis Krasnov @param move the move that will be
-	 *         evaluated @return int the score of the move @throws none
+	 * @author Dennis Krasnov @param weight one weight of the current
+	 *         difficulty @return int the weight, changed by up to 10% @throws none
 	 */
-	private int getWeight(int[] variant) {
-		return (int) (variant[type] * (Math.random() * 0.2 + 0.9));
+	private int getWeight(int weight) {
+		return (int) (weight * (Math.random() * 0.2 + 0.9));
 	}
 
 	/**
@@ -337,8 +308,8 @@ public class AIMove implements Runnable {
 
 		// Ads the weighted score of the difference in between before and after
 		// the move
-		score += (afterAttacksAroundEnemyKing - beforeAttacksAroundEnemyKing) * getWeight(W_ATTACK_AROUND_ENEMY_KING);
-		score += (afterSumOfAttacks - beforeSumOfAttacks) * getWeight(W_ATTACK_ON_ENEMY_FIGURES);
+		score += (afterAttacksAroundEnemyKing - beforeAttacksAroundEnemyKing) * getWeight(difficulty.attackAroundEnemyKing);
+		score += (afterSumOfAttacks - beforeSumOfAttacks) * getWeight(difficulty.attackOnEnemyFigures);
 
 		// Roll back
 		move.getStart().setFigure(move.getFigure());
