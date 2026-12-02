@@ -1,5 +1,69 @@
+\sloppy
 \section{Diagnosis of the original code}
-% Owner: Hamza
-% - Code smells table (docs/smells-model.md, docs/smells-ui.md)
-% - Class diagrams before (docs/uml/before-model.png, before-ui.png)
-% - CK metrics before (docs/metrics/before.csv)
+
+Before changing anything, we studied the original code in three ways: we read every class and listed its code smells, we drew its class diagrams, and we measured it with the CK metrics. The full lists are in \texttt{docs/smells-model.md} and \texttt{docs/smells-ui.md}; this section gives the main findings.
+
+\subsection{Code smells}
+
+\begin{center}
+\small
+\begin{tabular}{p{0.7cm}p{6.2cm}p{2.3cm}p{3.6cm}}
+\toprule
+ID & Problem & Principle & Fix \\
+\midrule
+M1, U4 & \texttt{Board} and \texttt{ChessFrame} are global singletons & DIP & Dependency injection \\
+M2 & The rules call the window (sounds, winner, redraw) & SRP, DIP & Observer \\
+M3 & \texttt{Board} opens the promotion dialog & SRP, DIP & Observer (handler) \\
+M5 & Move types are \texttt{int} constants & OCP & Enums \\
+M6 & Piece types checked with \texttt{instanceof} & OCP & Polymorphism \\
+M10 & Moves are tried and undone by hand & DRY & Command \\
+M11 & Pieces are created in three places & DRY & Factory \\
+M12 & Rook, Bishop and Queen repeat the same code & DRY & Template Method \\
+M13 & \texttt{Square} handles mouse clicks & SRP & Controller \\
+M14 & The game phase is a public flag checked everywhere & Encapsulation & State \\
+M15 & AI difficulty is an \texttt{int} with 8 parallel arrays & OCP & Strategy \\
+U1, U2 & \texttt{ChessFrame} does everything; one 250-line method & SRP & Split the window \\
+U5 & All settings are \texttt{static} & Global state & Settings object \\
+U7 & Sound code lives in the window & SRP & \texttt{SoundPlayer} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Each refactoring in the next section starts from one or more of these smells.
+
+\subsection{Class diagrams}
+
+The two diagrams below show the original design. The red dashed arrows are the dependencies we wanted to remove: the rules depending on the window, and every class reaching the board through a global singleton.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{../uml/before-model.png}
+  \caption{Original design of the model and the AI.}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{../uml/before-ui.png}
+  \caption{Original design of the user interface.}
+\end{figure}
+
+\subsection{CK metrics}
+
+We measured the original code with the CK tool. WMC is the sum of the complexity of a class's methods, CBO the number of other classes it depends on, and LCOM the number of method pairs that share no field (a sign that the class mixes unrelated jobs).
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Class & WMC & CBO & LCOM & Lines \\
+\midrule
+ChessFrame & 113 & 11 & 125 & 765 \\
+Board & 110 & 11 & 265 & 300 \\
+AIMove & 69 & 9 & 13 & 199 \\
+Move & 66 & 5 & 122 & 232 \\
+Square & 61 & 10 & 16 & 118 \\
+Figure & 34 & 5 & 83 & 115 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The numbers confirm what we saw when reading the code. \texttt{ChessFrame} and \texttt{Board} are the most complex and the most coupled classes. \texttt{Board} has the lowest cohesion, because it mixes rules, game flow and calls to the window. \texttt{Square} is small but depends on ten classes, because it creates every kind of piece and handles clicks. We will measure again at the end to compare.
