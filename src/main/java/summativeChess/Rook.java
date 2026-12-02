@@ -1,27 +1,17 @@
 package summativeChess;
 
-import java.util.ArrayList;
-import java.util.List;
+public class Rook extends SlidingPiece {
 
-public class Rook extends Figure {
+	// Up, down, right, left
+	private static final int[][] DIRECTIONS = { { 0, 1 }, { 0, -1 }, { 1, 0 }, { -1, 0 } };
 
 	public Rook(boolean whiteFigure) {
-		super(whiteFigure, "R", false, 4);
+		super(whiteFigure, "R", 4);
 	}
 
 	@Override
-	protected List<Move> getAllPossibilities(Board board) {
-
-		Square currentSquare = board.whereAmI(this);
-
-		List<Move> possibilities = new ArrayList<Move>();
-
-		addLineToList(possibilities, currentSquare, 0, 1, board); // Up
-		addLineToList(possibilities, currentSquare, 0, -1, board); // Down
-		addLineToList(possibilities, currentSquare, 1, 0, board); // Right
-		addLineToList(possibilities, currentSquare, -1, 0, board); // Left
-
-		return possibilities;
+	protected int[][] directions() {
+		return DIRECTIONS;
 	}
 
 }
