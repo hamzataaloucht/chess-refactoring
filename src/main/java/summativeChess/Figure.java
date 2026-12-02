@@ -151,37 +151,6 @@ public abstract class Figure {
 		}
 	}
 
-	/**
-	 * From a position and vector path, will go in that path until collision
-	 * adding moves, WILL include move with last figure (if there is one) NO
-	 * MATTER what side its from Dependency: Board, Square, ArrayList Date
-	 * created: 10 November 2015 Last modified: 20 December 2015
-	 * 
-	 * @author Dennis Krasnov
-	 * @param none
-	 * @return none
-	 * @throws Won't
-	 *             go outside of board
-	 */
-	protected void addLineToList(List<Move> possibilities, Square currentSquare, int moveH, int moveV, Board board) {
-		// Used to go on until path is no longer clear
-		boolean pathIsClear = true;
-		// Position of square
-		Square square = currentSquare;
-		while (pathIsClear) {
-			// Moves position of square by specified x, y
-			square = board.getNextSquare(square, moveH, moveV);
-			// To stop from going outside of board
-			if (square != null) {
-				possibilities.add(new Move(currentSquare.getFigure(), currentSquare, square, board.getTurn()));
-				// To go on while squares are not occupied
-				pathIsClear = square.getFigure() == null;
-			} else {
-				pathIsClear = false;
-			}
-		}
-	}
-
 	public int getScore() {
 		return score;
 	}
