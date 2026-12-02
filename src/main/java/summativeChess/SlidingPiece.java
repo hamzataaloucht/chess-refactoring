@@ -30,4 +30,20 @@ public abstract class SlidingPiece extends Figure {
 		}
 		return possibilities;
 	}
+
+	/**
+	 * Follows one direction from the current square, adding a move for each square,
+	 * and stops at the first square that holds a piece (that square is included,
+	 * whatever its colour; illegal moves are removed later).
+	 */
+	private void addLineToList(List<Move> possibilities, Square currentSquare, int moveH, int moveV, Board board) {
+		Square square = board.getNextSquare(currentSquare, moveH, moveV);
+		while (square != null) {
+			possibilities.add(new Move(this, currentSquare, square, board.getTurn()));
+			if (square.getFigure() != null) {
+				break;
+			}
+			square = board.getNextSquare(square, moveH, moveV);
+		}
+	}
 }
