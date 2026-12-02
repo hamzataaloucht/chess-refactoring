@@ -5,24 +5,17 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 
 /**
- * Parent class for tests that use the board.
- * The original code has only one shared board (a singleton),
- * so it is reset to the starting position before every test.
+ * Provides a fresh board in the starting position for each test.
  */
 abstract class BoardTestBase {
 
     protected Board board;
 
     @BeforeEach
-    void resetBoard() {
-        board = Board.getBoard();
+    void createBoard() {
+        board = new Board();
         board.setWhiteAI(false);
         board.setBlackAI(false);
-        board.setWhiteMove(true);
-        board.endOfGame = false;
-        board.resetTurn();
-        board.clearHistoryArray();
-        board.resetPieceLocation();
     }
 
     /** Removes every piece from the board. */
@@ -45,7 +38,7 @@ abstract class BoardTestBase {
     }
 
     protected int legalMoveCount(Figure figure) {
-        List<Move> moves = figure.getAllMoves(MoveFilter.VALID_MOVES);
+        List<Move> moves = figure.getAllMoves(MoveFilter.VALID_MOVES, board);
         return moves == null ? 0 : moves.size();
     }
 }

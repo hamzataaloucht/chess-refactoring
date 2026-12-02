@@ -39,11 +39,10 @@ public class Square {
 	 * Dependency: Board, Move, Figure Date created: 10 January 2016 Last
 	 * modified: 11 January 2016
 	 * 
-	 * @author Dennis Krasnov @param none @return none @throws
+	 * @author Dennis Krasnov
+	 * @param board the board the clicked square belongs to
 	 */
-	public void onClick() {
-		// Instance of board
-		Board board = Board.getBoard();
+	public void onClick(Board board) {
 		// Already selected square
 		Square alreadySelected = board.getSelectedSquare();
 		if (alreadySelected != null) {
@@ -54,7 +53,7 @@ public class Square {
 				// Move figure
 				Figure fig = alreadySelected.getFigure();
 				Move myMove = null;
-				for (Move move : fig.getAllMoves(MoveFilter.VALID_MOVES)) {
+				for (Move move : fig.getAllMoves(MoveFilter.VALID_MOVES, board)) {
 					if (myMove == null && move.getDestination().equals(this)) {
 						myMove = move;
 					}
@@ -64,7 +63,7 @@ public class Square {
 					board.performMove(myMove);
 				} else {
 					if (figure != null && figure.isWhiteFigure() == board.isWhiteMove()
-							&& (fig.getAllMoves(MoveFilter.VALID_MOVES) != null)) {
+							&& (fig.getAllMoves(MoveFilter.VALID_MOVES, board) != null)) {
 						// Switches selected
 						board.setSelectedSquare(this);
 					} else {
@@ -76,7 +75,7 @@ public class Square {
 		} else if (figure != null && figure.isWhiteFigure() == board.isWhiteMove()) {
 			// Switch selected if one has been already selected
 			board.setSelectedSquare(this);
-			if (figure.getAllMoves(MoveFilter.VALID_MOVES) == null) {
+			if (figure.getAllMoves(MoveFilter.VALID_MOVES, board) == null) {
 				board.setSelectedSquare(null);
 			}
 		}

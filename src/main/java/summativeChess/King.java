@@ -10,20 +10,21 @@ public class King extends Figure {
 	}
 
 	@Override
-	protected List<Move> getAllPossibilities() {
-		Board board = Board.getBoard();
+	protected List<Move> getAllPossibilities(Board board) {
+
 		Square currentSquare = board.whereAmI(this);
+		int turn = board.getTurn();
 
 		List<Move> possibilities = new ArrayList<Move>();
 
-		addIfOnBoard(possibilities, board.getNextSquare(currentSquare, 0, 1)); // Up
-		addIfOnBoard(possibilities, board.getNextSquare(currentSquare, 1, 1)); // Up-Right
-		addIfOnBoard(possibilities, board.getNextSquare(currentSquare, -1, 1)); // Up-Left
-		addIfOnBoard(possibilities, board.getNextSquare(currentSquare, 1, 0)); // Right
-		addIfOnBoard(possibilities, board.getNextSquare(currentSquare, -1, 0)); // Left
-		addIfOnBoard(possibilities, board.getNextSquare(currentSquare, 1, -1)); // Down-Right
-		addIfOnBoard(possibilities, board.getNextSquare(currentSquare, -1, -1)); // Down-Left
-		addIfOnBoard(possibilities, board.getNextSquare(currentSquare, 0, -1)); // Down
+		addIfOnBoard(possibilities, currentSquare, board.getNextSquare(currentSquare, 0, 1), turn); // Up
+		addIfOnBoard(possibilities, currentSquare, board.getNextSquare(currentSquare, 1, 1), turn); // Up-Right
+		addIfOnBoard(possibilities, currentSquare, board.getNextSquare(currentSquare, -1, 1), turn); // Up-Left
+		addIfOnBoard(possibilities, currentSquare, board.getNextSquare(currentSquare, 1, 0), turn); // Right
+		addIfOnBoard(possibilities, currentSquare, board.getNextSquare(currentSquare, -1, 0), turn); // Left
+		addIfOnBoard(possibilities, currentSquare, board.getNextSquare(currentSquare, 1, -1), turn); // Down-Right
+		addIfOnBoard(possibilities, currentSquare, board.getNextSquare(currentSquare, -1, -1), turn); // Down-Left
+		addIfOnBoard(possibilities, currentSquare, board.getNextSquare(currentSquare, 0, -1), turn); // Down
 
 		// Castling
 		if (!isHasMoven() && (currentSquare == board.getSquare(5, 1) || currentSquare == board.getSquare(5, 8))) {
@@ -36,7 +37,7 @@ public class King extends Figure {
 						&& board.getNextSquare(currentSquare, -3, 0).getFigure() == null) {
 					// Adding if qualifies
 					Move castleLeftMove = new Move(this, currentSquare,
-							board.getNextSquare(currentSquare, -2, 0));
+							board.getNextSquare(currentSquare, -2, 0), turn);
 					castleLeftMove.setTypeOfTurn(MoveType.CASTLE_LEFT);
 					possibilities.add(castleLeftMove);
 				}
@@ -52,7 +53,7 @@ public class King extends Figure {
 
 					// Adding if qualifies
 					Move castleRightMove = new Move(this, currentSquare,
-							board.getNextSquare(currentSquare, 2, 0));
+							board.getNextSquare(currentSquare, 2, 0), turn);
 					castleRightMove.setTypeOfTurn(MoveType.CASTLE_RIGHT);
 					possibilities.add(castleRightMove);
 				}

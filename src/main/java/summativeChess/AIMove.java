@@ -40,6 +40,12 @@ public class AIMove implements Runnable {
 	// The type of difficulty
 	private int type = -1;
 
+	private final Board board;
+
+	public AIMove(Board board) {
+		this.board = board;
+	}
+
 	/**
 	 * Finds the best move, with its own wait time Dependency: Board,
 	 * ChessFrame, ArrayList, Figure Date created: 10 January 2016 Last
@@ -49,8 +55,6 @@ public class AIMove implements Runnable {
 	 */
 	@Override
 	public void run() {
-		// Instance of board
-		Board board = Board.getBoard();
 		if (board.isWhiteMove()) {
 			type = board.getWhitePlayer().getDifficulty();
 		} else {
@@ -60,7 +64,7 @@ public class AIMove implements Runnable {
 		// Adds a "think" time for the computer
 		try {
 			int sleepTime = (int)(Math.random() * 10) + 10;
-			for(int i = 0; i < sleepTime && !board.endOfGame; i++) {
+			for(int i = 0; i < sleepTime && !board.isEndOfGame(); i++) {
 				Thread.sleep(100);
 			}
 			
@@ -84,8 +88,8 @@ public class AIMove implements Runnable {
 		// Finds all of his figure's moves
 		List<Move> myMoves = new ArrayList<Move>();
 		for (Figure f : myFigures) {
-			if (f.getAllMoves(MoveFilter.VALID_MOVES) != null && f.getAllMoves(MoveFilter.VALID_MOVES).size() != 0) {
-				myMoves.addAll(f.getAllMoves(MoveFilter.VALID_MOVES));
+			if (f.getAllMoves(MoveFilter.VALID_MOVES, board) != null && f.getAllMoves(MoveFilter.VALID_MOVES, board).size() != 0) {
+				myMoves.addAll(f.getAllMoves(MoveFilter.VALID_MOVES, board));
 			}
 		}
 		// Sorts the moves from smallest to largest (largest = best move)
@@ -93,7 +97,7 @@ public class AIMove implements Runnable {
 
 		// Tells the listeners the computer is done thinking (the window unlocks the board)
 		board.fireAiThinking(false);
-		if (!Board.getBoard().endOfGame) {
+		if (!board.isEndOfGame()) {
 			// Performs the last (best) move
 			board.performMove(myMoves.get(myMoves.size() - 1));
 		}
@@ -131,8 +135,6 @@ public class AIMove implements Runnable {
 	 *         evaluated @return int the score of the move @throws
 	 */
 	public int evaluateMoveScore(Move move) {
-		// Instance of board
-		Board board = Board.getBoard();
 		// Move's score
 		int score = 0;
 		// If move eats a figure
@@ -258,8 +260,6 @@ public class AIMove implements Runnable {
 	 *         score of the move @throws none
 	 */
 	private int dynamicPositionScore(Move move) {
-		// Instance of Board
-		Board board = Board.getBoard();
 		// Move's score
 		int score = 0;
 		// List of my figures
@@ -291,7 +291,7 @@ public class AIMove implements Runnable {
 
 		// Finds each figure's potential attack worth, adds all to sum
 		for (Figure fig : myFigures) {
-			List<Move> figureMoves = fig.getAllMoves(MoveFilter.ATTACKABLE_SQUARES);
+			List<Move> figureMoves = fig.getAllMoves(MoveFilter.ATTACKABLE_SQUARES, board);
 			if (figureMoves != null && !(fig instanceof King)) {
 				for (Move m : figureMoves) {
 					if (m.getEatenFigure() != null) {
@@ -303,7 +303,7 @@ public class AIMove implements Runnable {
 
 		// Finds the number of attacks around enemy king, including his allied
 		// pieces
-		for (Move m : enemyKing.getAllMoves(MoveFilter.ALL_POSSIBILITIES)) {
+		for (Move m : enemyKing.getAllMoves(MoveFilter.ALL_POSSIBILITIES, board)) {
 			if (board.isUnderAttack(m.getDestination(), m.getFigure().isWhiteFigure())) {
 				beforeAttacksAroundEnemyKing++;
 			}
@@ -317,7 +317,7 @@ public class AIMove implements Runnable {
 
 		// Finds each figure's potential attack worth, adds all to sum
 		for (Figure fig : myFigures) {
-			List<Move> figureMoves = fig.getAllMoves(MoveFilter.ATTACKABLE_SQUARES);
+			List<Move> figureMoves = fig.getAllMoves(MoveFilter.ATTACKABLE_SQUARES, board);
 			if (figureMoves != null && !(fig instanceof King)) {
 				for (Move m : figureMoves) {
 					if (m.getEatenFigure() != null) {
@@ -329,7 +329,7 @@ public class AIMove implements Runnable {
 
 		// Finds the number of attacks around enemy king, including his allied
 		// pieces
-		for (Move m : enemyKing.getAllMoves(MoveFilter.ALL_POSSIBILITIES)) {
+		for (Move m : enemyKing.getAllMoves(MoveFilter.ALL_POSSIBILITIES, board)) {
 			if (board.isUnderAttack(m.getDestination(), m.getFigure().isWhiteFigure())) {
 				afterAttacksAroundEnemyKing++;
 			}

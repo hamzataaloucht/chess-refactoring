@@ -12,12 +12,6 @@ import java.util.List;
 public class Board {
 	// Letter representatives of the columns of the board
 	public static final char LETTERS[] = { ' ', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h' };
-	// Instance of board
-	private static Board board = new Board();
-
-	public static Board getBoard() {
-		return board;
-	}
 
 	// Grid which chess is played on
 	private Square[][] grid;
@@ -45,7 +39,15 @@ public class Board {
 	// Override string for the screamer?
 	private String screamerText = null;
 	// Is end of game
-	public boolean endOfGame = false;
+	private volatile boolean endOfGame;
+
+	public boolean isEndOfGame() {
+		return endOfGame;
+	}
+
+	public void setEndOfGame(boolean endOfGame) {
+		this.endOfGame = endOfGame;
+	}
 
 	// Objects that want to know what happens in the game (Observer pattern)
 	private final List<GameListener> listeners = new ArrayList<GameListener>();
@@ -124,7 +126,7 @@ public class Board {
 	 * @throws none
 	 */
 	public void aiTurn() {
-		new Thread(new AIMove()).start();
+		new Thread(new AIMove(this)).start();
 	}
 
 	public void clearHistory() {
@@ -211,8 +213,8 @@ public class Board {
 			for (int v = 0; v < 8; v++) {
 				Figure piece = grid[h][v].getFigure();
 				if (piece != null && piece.isWhiteFigure() != victimIsWhite
-						&& piece.getAllMoves(MoveFilter.ATTACKABLE_SQUARES) != null) {
-					enemyMoves.addAll(piece.getAllMoves(MoveFilter.ATTACKABLE_SQUARES));
+						&& piece.getAllMoves(MoveFilter.ATTACKABLE_SQUARES, this) != null) {
+					enemyMoves.addAll(piece.getAllMoves(MoveFilter.ATTACKABLE_SQUARES, this));
 				}
 			}
 		}
@@ -477,7 +479,7 @@ public class Board {
 					for (Square square : row) {
 						if (square.getFigure() != null && square.getFigure().isWhiteFigure() != whiteMove) {
 							square.getFigure().resetValidMoves();
-							List<Move> enemyFigureMoves = square.getFigure().getAllMoves(MoveFilter.VALID_MOVES);
+							List<Move> enemyFigureMoves = square.getFigure().getAllMoves(MoveFilter.VALID_MOVES, this);
 							if (enemyFigureMoves != null) {
 								enemyValidMoves.addAll(enemyFigureMoves);
 							}

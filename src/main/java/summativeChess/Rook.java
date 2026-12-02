@@ -10,16 +10,16 @@ public class Rook extends Figure {
 	}
 
 	@Override
-	protected List<Move> getAllPossibilities() {
-		Board board = Board.getBoard();
+	protected List<Move> getAllPossibilities(Board board) {
+
 		Square currentSquare = board.whereAmI(this);
 
 		List<Move> possibilities = new ArrayList<Move>();
 
-		addLineToList(possibilities, currentSquare, 0, 1); // Up
-		addLineToList(possibilities, currentSquare, 0, -1); // Down
-		addLineToList(possibilities, currentSquare, 1, 0); // Right
-		addLineToList(possibilities, currentSquare, -1, 0); // Left
+		addLineToList(possibilities, currentSquare, 0, 1, board); // Up
+		addLineToList(possibilities, currentSquare, 0, -1, board); // Down
+		addLineToList(possibilities, currentSquare, 1, 0, board); // Right
+		addLineToList(possibilities, currentSquare, -1, 0, board); // Left
 
 		return possibilities;
 	}

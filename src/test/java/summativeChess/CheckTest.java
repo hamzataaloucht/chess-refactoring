@@ -48,7 +48,7 @@ class CheckTest extends BoardTestBase {
     }
 
     private Move moveTo(Figure figure, int h, int v) {
-        for (Move move : figure.getAllMoves(MoveFilter.VALID_MOVES)) {
+        for (Move move : figure.getAllMoves(MoveFilter.VALID_MOVES, board)) {
             if (move.getDestination() == board.getSquare(h, v)) {
                 return move;
             }

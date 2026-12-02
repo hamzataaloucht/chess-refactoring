@@ -11,21 +11,21 @@ public class Queen extends Figure {
    }
    
    @Override
-   protected List<Move> getAllPossibilities() {
-      Board board = Board.getBoard();
+   protected List<Move> getAllPossibilities(Board board) {
+
       Square currentSquare = board.whereAmI( this );
 
       List<Move> possibilities = new ArrayList<Move>();
 
-      addLineToList( possibilities, currentSquare, 0, 1 ); // Up
-      addLineToList( possibilities, currentSquare, 0, -1 ); // Down
-      addLineToList( possibilities, currentSquare, 1, 0 ); // Right
-      addLineToList( possibilities, currentSquare, -1, 0 ); // Left
+      addLineToList( possibilities, currentSquare, 0, 1, board ); // Up
+      addLineToList( possibilities, currentSquare, 0, -1, board ); // Down
+      addLineToList( possibilities, currentSquare, 1, 0, board ); // Right
+      addLineToList( possibilities, currentSquare, -1, 0, board ); // Left
 
-      addLineToList( possibilities, currentSquare, 1, 1 ); // Up-Right
-      addLineToList( possibilities, currentSquare, -1, 1 ); // Up-Left
-      addLineToList( possibilities, currentSquare, 1, -1 ); // Down-Right
-      addLineToList( possibilities, currentSquare, -1, -1 ); // Down-Left
+      addLineToList( possibilities, currentSquare, 1, 1, board ); // Up-Right
+      addLineToList( possibilities, currentSquare, -1, 1, board ); // Up-Left
+      addLineToList( possibilities, currentSquare, 1, -1, board ); // Down-Right
+      addLineToList( possibilities, currentSquare, -1, -1, board ); // Down-Left
       return possibilities;
    }
 }

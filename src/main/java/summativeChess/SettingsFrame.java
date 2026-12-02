@@ -20,6 +20,9 @@ import javax.swing.JToggleButton;
 
 public class SettingsFrame extends JFrame implements ActionListener {
 
+	private final Board board;
+	private final ChessFrame frame;
+
 	// Highlight help enabled
 	private static boolean showHighlight = true;
 	// Sound effect enabled
@@ -30,22 +33,22 @@ public class SettingsFrame extends JFrame implements ActionListener {
 	private static String theme = "Classic";
 
 	// Buttons for highlight
-	private static JToggleButton enableHighlightButton;
-	private static JToggleButton disableHighlightButton;
+	private JToggleButton enableHighlightButton;
+	private JToggleButton disableHighlightButton;
 
 	// Buttons for sound effects
-	private static JToggleButton enableSoundEffectsButton;
-	private static JToggleButton disableSoundEffectsButton;
+	private JToggleButton enableSoundEffectsButton;
+	private JToggleButton disableSoundEffectsButton;
 
 	// Buttons for rotate board
-	private static JToggleButton enableRotateBoardButton;
-	private static JToggleButton disableRotateBoardButton;
+	private JToggleButton enableRotateBoardButton;
+	private JToggleButton disableRotateBoardButton;
 
 	// Button for reseting options to default
-	private static JButton resetOptionsButton;
+	private JButton resetOptionsButton;
 
 	// Dropdown for themes
-	private static JComboBox themeDropDown;
+	private JComboBox themeDropDown;
 	// The available themes to choose from
 	private static String[] availableThemes = new String[] { "Classic", "Cats", "Eyes", "Shapy", "Skulls" };
 
@@ -98,7 +101,7 @@ public class SettingsFrame extends JFrame implements ActionListener {
 	 * 
 	 * @author Dennis Krasnov @param none @return none @throws
 	 */
-	public static void updateButtons() {
+	public void updateButtons() {
 		// Ensures that the frame has been initialized before calling
 		if (enableHighlightButton != null) {
 			// Sets button selection to options
@@ -110,7 +113,7 @@ public class SettingsFrame extends JFrame implements ActionListener {
 			disableRotateBoardButton.setSelected(!rotateBoard);
 			themeDropDown.setSelectedIndex(Arrays.asList(availableThemes).indexOf(theme));
 			// Enables/disables rotateboard options based on who's playing
-			if (Board.getBoard().isWhiteAI() || Board.getBoard().isBlackAI()) {
+			if (board.isWhiteAI() || board.isBlackAI()) {
 				rotateBoard = false;
 				enableRotateBoardButton.setEnabled(false);
 				disableRotateBoardButton.setEnabled(false);
@@ -121,9 +124,11 @@ public class SettingsFrame extends JFrame implements ActionListener {
 		}
 	}
 
-	public SettingsFrame() {
+	public SettingsFrame(Board board, ChessFrame frame) {
 		// Setting title
 		super("Settings");
+		this.board = board;
+		this.frame = frame;
 		JPanel pane = (JPanel) getContentPane();
 		pane.setLayout(new BorderLayout());
 		// Setting space between elements
@@ -190,7 +195,7 @@ public class SettingsFrame extends JFrame implements ActionListener {
 		resetOptionsButton.addActionListener(this);
 		pane.add(resetOptionsButton);
 
-		if (Board.getBoard().isWhiteAI() || Board.getBoard().isBlackAI()) {
+		if (board.isWhiteAI() || board.isBlackAI()) {
 			enableRotateBoardButton.setEnabled(false);
 			disableRotateBoardButton.setEnabled(false);
 		} else {
@@ -229,13 +234,13 @@ public class SettingsFrame extends JFrame implements ActionListener {
 		} else if (action.equals(" Disable ")) {
 			soundEffects = false;
 		} else if (action.equals("  Enable  ")) {
-			if (rotateBoard == false && !Board.getBoard().isWhiteMove()) {
-				ChessFrame.getChessFrame().rotateBoard();
+			if (rotateBoard == false && !board.isWhiteMove()) {
+				frame.rotateBoard();
 			}
 			rotateBoard = true;
 		} else if (action.equals("  Disable  ")) {
-			if (rotateBoard == true && !Board.getBoard().isWhiteMove()) {
-				ChessFrame.getChessFrame().rotateBoard();
+			if (rotateBoard == true && !board.isWhiteMove()) {
+				frame.rotateBoard();
 			}
 			rotateBoard = false;
 		} else if (action.equals("Reset to default")) {
@@ -247,7 +252,7 @@ public class SettingsFrame extends JFrame implements ActionListener {
 			Figure.themeChanged = true;
 		}
 		updateButtons();
-		ChessFrame.getChessFrame().updateBoard();
+		frame.updateBoard();
 	}
 
 }
