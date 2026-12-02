@@ -7,6 +7,7 @@
 package summativeChess;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -84,9 +85,9 @@ public class AIMove implements Runnable {
 		for (Move move : candidates) {
 			move.setScore(evaluator.score(move));
 		}
-		// A stable descending sort keeps the first candidate when scores tie.
-		candidates.sort(Comparator.comparingInt(Move::getScore).reversed());
-		return candidates.isEmpty() ? Optional.empty() : Optional.of(candidates.get(0));
+		// Collections.max keeps the first candidate when scores tie.
+		return candidates.isEmpty() ? Optional.empty()
+			: Optional.of(Collections.max(candidates, Comparator.comparingInt(Move::getScore)));
 	}
 
 	/** Uses the given evaluator, or the weights of the difficulty of the side to move. */
