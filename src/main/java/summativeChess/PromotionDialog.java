@@ -13,13 +13,15 @@ import javax.swing.JPanel;
 
 public class PromotionDialog extends JDialog implements ActionListener {
    private final Square location;
+   private final PieceIcons pieceIcons;
    // One of these pieces replaces the pawn, depending on the button clicked
    private final Figure rook;
    private final Figure bishop;
    private final Figure knight;
    private final Figure queen;
 
-   PromotionDialog( Square location, boolean white, String playerName ) {
+   PromotionDialog( Square location, boolean white, String playerName, PieceIcons pieceIcons ) {
+      this.pieceIcons = pieceIcons;
       setTitle( "Promotion for " + playerName + " - Choose a figure" );
       rook = PieceFactory.create( PieceType.ROOK, white );
       bishop = PieceFactory.create( PieceType.BISHOP, white );
@@ -32,25 +34,25 @@ public class PromotionDialog extends JDialog implements ActionListener {
       pane.setLayout( new GridLayout( 1, 4, 10, 10 ) );
 
       JButton rookButton = new JButton();
-      rookButton.setIcon( rook.getFigureIcon() );
+      rookButton.setIcon( pieceIcons.iconFor(rook) );
       rookButton.addActionListener( this );
       rookButton.setFocusPainted( false );
       pane.add( rookButton );
 
       JButton knightButton = new JButton();
-      knightButton.setIcon( knight.getFigureIcon() );
+      knightButton.setIcon( pieceIcons.iconFor(knight) );
       knightButton.addActionListener( this );
       knightButton.setFocusPainted( false );
       pane.add( knightButton );
       
       JButton bishopButton = new JButton();
-      bishopButton.setIcon( bishop.getFigureIcon() );
+      bishopButton.setIcon( pieceIcons.iconFor(bishop) );
       bishopButton.addActionListener( this );
       bishopButton.setFocusPainted( false );
       pane.add( bishopButton );
 
       JButton queenButton = new JButton();
-      queenButton.setIcon( queen.getFigureIcon() );
+      queenButton.setIcon( pieceIcons.iconFor(queen) );
       queenButton.addActionListener( this );
       queenButton.setFocusPainted( false );
       pane.add( queenButton );
@@ -78,16 +80,16 @@ public class PromotionDialog extends JDialog implements ActionListener {
    public void actionPerformed( ActionEvent e ) {
 	   // If figure icon matches the the button selected's icon - insert figure into board
       Icon icon = ( (JButton)e.getSource() ).getIcon();
-      if ( icon.equals( rook.getFigureIcon() ) ) {
+      if ( icon.equals( pieceIcons.iconFor(rook) ) ) {
          location.setFigure( rook );
       }
-      else if(icon.equals( knight.getFigureIcon() )) {
+      else if(icon.equals( pieceIcons.iconFor(knight) )) {
          location.setFigure( knight );
       }
-      else if(icon.equals( bishop.getFigureIcon() )) {
+      else if(icon.equals( pieceIcons.iconFor(bishop) )) {
          location.setFigure( bishop );
       }
-      else if(icon.equals( queen.getFigureIcon() )) {
+      else if(icon.equals( pieceIcons.iconFor(queen) )) {
          location.setFigure( queen );
       }
       // Delete frame when clicked

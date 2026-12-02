@@ -6,21 +6,11 @@
  */
 package summativeChess;
 
-import java.awt.Image;
-import java.awt.image.BufferedImage;
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
 import javax.imageio.ImageIO;
-import javax.swing.ImageIcon;
-
 public abstract class Figure {
-
-	// To check if figure's icon needs to be updated
-	public static boolean themeChanged = false;
 
 	// Has figure moved yet, used to check if castle is valid
 	private boolean hasMoven = false;
@@ -31,8 +21,6 @@ public abstract class Figure {
 	private String code;
 	// Is the figure required to not loose (king)
 	private boolean isImportant;
-	// Icon for figure, displayed on board
-	private ImageIcon icon;
 	// The score for the figure, used to find which turns are best
 	private int score;
 	// All valid moves for this figure for cache
@@ -161,34 +149,6 @@ public abstract class Figure {
 		if (square != null) {
 			list.add(new Move(this, currentSquare, square, turn));
 		}
-	}
-
-	/**
-	 * Gets the always updated figure icon for the figure Dependency: ImageIcon,
-	 * SettingsFrame Date created: 10 November 2015 Last modified: 20 December
-	 * 2015
-	 * 
-	 * @author Dennis Krasnov
-	 * @param none
-	 * @return ImageIcon the icon of the figure
-	 * @throws If
-	 *             there is no icon or the theme has changed, it will fetch the
-	 *             new icon, otherwise it will simply fetch to save resources
-	 */
-	public ImageIcon getFigureIcon() {
-		if (icon == null || themeChanged) {
-			// Putting together the file name
-			String filename = "/summativeChess/img/" + SettingsFrame.getTheme().toLowerCase() + "/";
-			if (whiteFigure) {
-				filename += "w";
-			} else {
-				filename += "b";
-			}
-			filename += code.toLowerCase() + ".png";
-			// Setting new icon
-			icon = new ImageIcon(getClass().getResource(filename));
-		}
-		return icon;
 	}
 
 	public int getScore() {
