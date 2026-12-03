@@ -60,6 +60,8 @@ public class ChessFrame extends JFrame implements ActionListener {
 
 	private final Board board;
 	private final Settings options;
+	// Decides what the player's clicks do (MVC: this window is the view)
+	private final GameController controller;
 	private final PieceIcons pieceIcons;
 
 	// Turn timer (optional)
@@ -68,7 +70,8 @@ public class ChessFrame extends JFrame implements ActionListener {
 	public static void main(String[] args) {
 		Board board = new Board();
 		Settings options = new Settings();
-		ChessFrame frame = new ChessFrame(board, options);
+		GameController controller = new GameController(board);
+		ChessFrame frame = new ChessFrame(board, options, controller);
 		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 	}
 
@@ -101,11 +104,12 @@ public class ChessFrame extends JFrame implements ActionListener {
 	// Instance of SettingsFrame
 	private SettingsFrame settings;
 
-	public ChessFrame(Board board, Settings options) {
+	public ChessFrame(Board board, Settings options, GameController controller) {
 		// Setting the title
 		super("Chess by Dennis Krasnov");
 		this.board = board;
 		this.options = options;
+		this.controller = controller;
 		pieceIcons = new PieceIcons(options);
 		soundPlayer = new SoundPlayer(options);
 
@@ -534,20 +538,10 @@ public class ChessFrame extends JFrame implements ActionListener {
 		} else if (replayRunner != null && !replayRunner.stopLoop) {
 			// Do nothing if playing
 		}
-		// Buttons, will not work if its during an ai turn
-		else if (e.getSource() instanceof SquareButton && !board.isEndOfGame()) {
-			if (board.isWhiteMove()) {
-				if (board.isWhiteAI()) {
-					return;
-				}
-			} else {
-				if (board.isBlackAI()) {
-					return;
-				}
-			}
+		// Board buttons: the controller decides if the click counts
+		else if (e.getSource() instanceof SquareButton) {
 			SquareButton btn = (SquareButton) e.getSource();
-			Square square = btn.getSquare();
-			square.onClick(board); // Update game data
+			controller.squareClicked(btn.getSquare());
 			updateBoard();
 		}
 	}
