@@ -18,6 +18,7 @@ import java.awt.Point;
 import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.KeyEvent;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
@@ -44,6 +45,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.JWindow;
+import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import javax.swing.event.ChangeEvent;
@@ -150,6 +152,16 @@ public class ChessFrame extends JFrame implements ActionListener {
 		file.add(exitGame);
 
 		menuBar.add(file);
+
+		JMenu edit = new JMenu("Edit");
+
+		// Ctrl+Z on Windows and Linux, Cmd+Z on a Mac
+		JMenuItem undo = new JMenuItem("Undo");
+		undo.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Z, Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx()));
+		undo.addActionListener(this);
+		edit.add(undo);
+
+		menuBar.add(edit);
 
 		JMenu optionsMenu = new JMenu("Options");
 
@@ -535,6 +547,12 @@ public class ChessFrame extends JFrame implements ActionListener {
 			timer.start();
 			setBoardEnabled(true);
 			updateBoard();
+		} else if (action.equals("Undo")) {
+			// Takes back the last move, but not while a saved game is being replayed
+			if (replayRunner == null || replayRunner.stopLoop) {
+				controller.undo();
+				updateBoard();
+			}
 		} else if (replayRunner != null && !replayRunner.stopLoop) {
 			// Do nothing if playing
 		}
