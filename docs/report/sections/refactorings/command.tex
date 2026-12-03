@@ -1,2 +1,52 @@
 \subsection{Command: playing and undoing moves}
-% Owner: Hamza
+
+\paragraph{The problem.}
+In the original code a move was not an action the program could keep. \texttt{Board.performMove} moved the pieces by hand (start square, destination, the rook when castling), then did the rest of the turn: history, promotion, events, end of game. Nothing remembered how to put the pieces back, so the game had no undo, and the code that moves pieces and the code that takes a trial move back were written separately in several places (smell M10).
+
+\paragraph{What we changed.}
+We applied the \textbf{Command} pattern in three steps, with the tests passing after each one.
+\begin{enumerate}
+  \item The piece-moving code left \texttt{performMove} and became \texttt{MoveCommand.execute}. \texttt{MoveCommand} implements a small interface, \texttt{GameCommand}.
+  \item \texttt{GameCommand} got a second method, \texttt{undo}. Before moving, the command remembers what it needs to go back: whose turn it was, the turn number, the text above the history, and whether the piece had already moved (needed for castling). \texttt{Board} keeps the played commands in a stack, and \texttt{undoLastMove} pops the last one and undoes it.
+  \item The \texttt{GameController} got an \texttt{undo} action and the window an \emph{Edit, Undo} menu item (Ctrl+Z, or Cmd+Z on a Mac). Against the computer, undo also takes back the computer's answer, so the player is to move again.
+\end{enumerate}
+
+\begin{lstlisting}[language=Java, caption={MoveCommand.undo puts the game back as it was}]
+public void undo() {
+    // castling: the rook goes back to its corner (code not shown)
+    move.getStart().setFigure(move.getFigure());        // a promoted pawn is a pawn again
+    move.getDestination().setFigure(move.getEatenFigure()); // a taken piece comes back
+    move.getFigure().setHasMoven(figureHadMoved);
+    board.setTurn(turnBefore);
+    board.setWhiteMove(whiteMoveBefore);
+    board.setScreamerText(screamerTextBefore);
+    board.setEndOfGame(false);
+}
+\end{lstlisting}
+
+\paragraph{Roles in the pattern.}
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Role & Our class \\
+\midrule
+Command (interface) & \texttt{GameCommand} \\
+Concrete command & \texttt{MoveCommand} \\
+Receiver & \texttt{Board} and its squares \\
+Invoker and history & \texttt{Board.performMove}, \texttt{Board.undoLastMove} \\
+Client & \texttt{GameController.undo} (Edit menu) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\linewidth]{../uml/command.png}
+  \caption{The Command design.}
+\end{figure}
+
+\paragraph{Tests.}
+All earlier tests pass unchanged, so moves are played as before. \texttt{UndoTest} checks that undo puts a moved piece back, gives the turn back, can go back to the start of the game, and that a taken piece, a castle (king and rook, and castling is allowed again), a promotion (the queen becomes a pawn again) and a checkmate are all undone correctly. The controller tests check that against the computer one undo takes back two moves, and that undo does nothing while the computer is thinking.
+
+\paragraph{Why this design, and what is left.}
+A promotion is undone without extra code: the move keeps the pawn object, so putting the move's figure back on its start square brings back the pawn, whatever piece the player chose. We did not move the whole turn into the command (events, end of game, starting the computer's turn): those are rules of the game and stay in \texttt{Board}. \texttt{Board.isMoveValid} still makes a quick trial move by hand to see if the king would be in check; it only moves one piece and runs thousands of times while the computer thinks, so we left it as it is. This is the part of smell M10 that remains.
