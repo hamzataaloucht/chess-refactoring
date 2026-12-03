@@ -1,2 +1,19 @@
 \subsection{Build and safety net}
-% Owner: Yahya (Maven, tests, CI, coverage)
+
+\paragraph{The problem.}
+The original project had no build tool and no tests. Nothing could show that a refactoring kept the game working, and the two of us had no shared way to build and run it.
+
+\paragraph{What we changed.}
+Before any refactoring we set up:
+\begin{itemize}
+  \item \textbf{Maven}, with the standard folders (\texttt{src/main/java} and \texttt{src/test/java}), Java 17 and JUnit 5. \texttt{mvn verify} compiles, runs all tests and builds a runnable jar.
+  \item \textbf{Characterization tests}: tests that record what the original game does, written before changing it. They cover the starting position, the moves of each piece, blocking and captures, castling, check, checkmate and stalemate.
+  \item \textbf{Continuous integration} with GitHub Actions: every push and every pull request runs \texttt{mvn verify}, and the line coverage is written in the summary of the run.
+  \item \textbf{JaCoCo} to measure test coverage. At the start the tests covered 24\% of the lines: 66\% of the model and about 1\% of the window.
+\end{itemize}
+
+\paragraph{How we worked.}
+Each task had its own branch and pull request. The other person reviewed it and merged it with a merge commit, so the history shows who did what. CI runs on every pull request, so a broken build is seen before it is merged. For each refactoring, the tests passed before the change, after each commit, and at the end.
+
+\paragraph{Why it matters.}
+Every other refactoring in this report depends on this safety net: a refactoring changes the structure of the code but not its behaviour, and the tests are how we know the behaviour did not change.
