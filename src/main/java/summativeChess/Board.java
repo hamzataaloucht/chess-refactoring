@@ -247,20 +247,8 @@ public class Board {
 	 */
 	public void performMove(Move move) {
 
-		// Clear old figure location
-		move.getStart().setFigure(null);
-		// Set new figure location
-		move.getDestination().setFigure(move.getFigure());
-		// Check for castle left
-		if (move.getTypeOfTurn() == MoveType.CASTLE_LEFT) {
-			getNextSquare(move.getStart(), -1, 0).setFigure(getNextSquare(move.getStart(), -4, 0).getFigure());
-			getNextSquare(move.getStart(), -4, 0).setFigure(null);
-		}
-		// Check for castle right
-		if (move.getTypeOfTurn() == MoveType.CASTLE_RIGHT) {
-			getNextSquare(move.getStart(), 1, 0).setFigure(getNextSquare(move.getStart(), 3, 0).getFigure());
-			getNextSquare(move.getStart(), 3, 0).setFigure(null);
-		}
+		// Moves the pieces (Command pattern)
+		new MoveCommand(this, move).execute();
 		// Sets selected to nothing
 		setSelectedSquare(null);
 		// Adds move to move history
