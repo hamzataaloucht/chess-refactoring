@@ -6,7 +6,9 @@
  */
 package summativeChess;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 
 public class Board {
@@ -21,6 +23,8 @@ public class Board {
 	private boolean whiteMove = true;
 	// The history in moves
 	private ArrayList<Move> moveHistory = new ArrayList<Move>();
+	// The moves played, newest first, so they can be undone (Command pattern)
+	private final Deque<MoveCommand> playedMoves = new ArrayDeque<MoveCommand>();
 	// The history in StringBuilder
 	private StringBuilder history = new StringBuilder();
 	// Which turn it is
@@ -135,6 +139,30 @@ public class Board {
 
 	public void clearHistoryArray() {
 		moveHistory.clear();
+		playedMoves.clear();
+	}
+
+	/** True when there is a move to take back. */
+	public boolean canUndo() {
+		return !playedMoves.isEmpty();
+	}
+
+	/**
+	 * Takes back the last move played (Command pattern). It does not start the computer's turn.
+	 *
+	 * @return the move that was taken back, or null if no move was played
+	 */
+	public Move undoLastMove() {
+		if (playedMoves.isEmpty()) {
+			return null;
+		}
+		MoveCommand command = playedMoves.pop();
+		command.undo();
+		moveHistory.remove(moveHistory.size() - 1);
+		selectedSquare = null;
+		resetAllValidMoves();
+		fireBoardChanged();
+		return command.getMove();
 	}
 
 	public StringBuilder getHistory() {
@@ -247,20 +275,10 @@ public class Board {
 	 */
 	public void performMove(Move move) {
 
-		// Clear old figure location
-		move.getStart().setFigure(null);
-		// Set new figure location
-		move.getDestination().setFigure(move.getFigure());
-		// Check for castle left
-		if (move.getTypeOfTurn() == MoveType.CASTLE_LEFT) {
-			getNextSquare(move.getStart(), -1, 0).setFigure(getNextSquare(move.getStart(), -4, 0).getFigure());
-			getNextSquare(move.getStart(), -4, 0).setFigure(null);
-		}
-		// Check for castle right
-		if (move.getTypeOfTurn() == MoveType.CASTLE_RIGHT) {
-			getNextSquare(move.getStart(), 1, 0).setFigure(getNextSquare(move.getStart(), 3, 0).getFigure());
-			getNextSquare(move.getStart(), 3, 0).setFigure(null);
-		}
+		// Moves the pieces and keeps the command so the move can be undone (Command pattern)
+		MoveCommand command = new MoveCommand(this, move);
+		command.execute();
+		playedMoves.push(command);
 		// Sets selected to nothing
 		setSelectedSquare(null);
 		// Adds move to move history
@@ -351,14 +369,7 @@ public class Board {
 
 		whiteMove = !whiteMove; // Sets to opposite turn
 
-		// enemyMoves = null; // Ensures that enemy moves will be updated
-		for (Square[] row : grid) { // Ensures that valid moves will be updated
-			for (Square square : row) {
-				if (square.getFigure() != null) {
-					square.getFigure().resetValidMoves();
-				}
-			}
-		}
+		resetAllValidMoves(); // Ensures that valid moves will be updated
 
 		if (whiteMove) { // If turn is now white, adds 1 turn (each player
 							// moves
@@ -373,6 +384,17 @@ public class Board {
 			fireTurnChanged(whiteMove);
 		}
 
+	}
+
+	/** Forgets the valid moves every piece has cached, so they are calculated again. */
+	private void resetAllValidMoves() {
+		for (Square[] row : grid) {
+			for (Square square : row) {
+				if (square.getFigure() != null) {
+					square.getFigure().resetValidMoves();
+				}
+			}
+		}
 	}
 
 	/**
@@ -507,6 +529,10 @@ public class Board {
 
 	public String getScreamerText() {
 		return screamerText;
+	}
+
+	void setScreamerText(String screamerText) {
+		this.screamerText = screamerText;
 	}
 
 	public boolean isWhiteAI() {
