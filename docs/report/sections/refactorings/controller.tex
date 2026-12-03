@@ -1,2 +1,45 @@
 \subsection{Controller: one entry point for the window}
-% Owner: Yahya
+
+\paragraph{The problem.}
+A click on the board went from \texttt{ChessFrame} to \texttt{Square.onClick}. So a square, which is a piece of the model, decided what the user's click meant: select a piece, change the selection, or play a move. The window also checked by itself whether the click was allowed (is the game over, is it the computer's turn). The decisions about user input were split between the model and the view (smell M13).
+
+\paragraph{What we changed.}
+We added a \texttt{GameController}, the controller of the Model-View-Controller pattern, in three steps:
+\begin{enumerate}
+  \item We first wrote \texttt{GameControllerTest} (then called \texttt{BoardClickTest}) against the old code: clicking selects a piece, clicking it again unselects it, clicking a reachable square plays the move, clicking another own piece changes the selection, and the other clicks cancel it.
+  \item The code of \texttt{Square.onClick} moved to \texttt{GameController.squareClicked}. \texttt{Square} now only holds its position and its piece. The window receives the controller in its constructor and passes each click to it.
+  \item The checks ``is the game over'' and ``is it the computer's turn'' moved from \texttt{ChessFrame.actionPerformed} into the controller.
+\end{enumerate}
+
+\begin{lstlisting}[language=Java, caption={ChessFrame now only passes the click on}]
+else if (e.getSource() instanceof SquareButton) {
+    SquareButton btn = (SquareButton) e.getSource();
+    controller.squareClicked(btn.getSquare());
+    updateBoard();
+}
+\end{lstlisting}
+
+\paragraph{Roles in the pattern.}
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Role & Our classes \\
+\midrule
+Model & \texttt{Board}, \texttt{Square}, \texttt{Figure}, \texttt{Move} \\
+View & \texttt{ChessFrame}, \texttt{SquareButton}, \texttt{NewGamePanel} \\
+Controller & \texttt{GameController} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\linewidth]{../uml/controller.png}
+  \caption{Model, view and controller. The view tells the controller what the user did; the model tells the view what changed (Observer).}
+\end{figure}
+
+\paragraph{Tests.}
+The click tests passed before and after the move, without changes except calling the controller instead of the square. Two tests were added for the checks that moved: clicks do nothing during the computer's turn and after the end of the game. The controller can be tested without opening a window, which was not possible when the checks were in \texttt{ChessFrame}.
+
+\paragraph{What is left.}
+The menu actions (new game, save, open, replay) are still handled in \texttt{ChessFrame}. Moving them into the controller would be the next step; we kept the board clicks and the undo action, which are the actions that change the game during play.
