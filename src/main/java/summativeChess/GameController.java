@@ -16,10 +16,15 @@ public class GameController {
 
 	/**
 	 * Selects, unselects or moves a piece, depending on what is already selected.
+	 * The click is ignored when the game is over or when it is the computer's turn.
 	 *
 	 * @param square the square the player clicked
 	 */
 	public void squareClicked(Square square) {
+		// Clicks do nothing when the game is over or when the computer is playing
+		if (board.isEndOfGame() || isComputerTurn()) {
+			return;
+		}
 		// The piece on the clicked square
 		Figure figure = square.getFigure();
 
@@ -59,5 +64,10 @@ public class GameController {
 				board.setSelectedSquare(null);
 			}
 		}
+	}
+
+	/** True when the side to move is played by the computer. */
+	boolean isComputerTurn() {
+		return board.isWhiteMove() ? board.isWhiteAI() : board.isBlackAI();
 	}
 }

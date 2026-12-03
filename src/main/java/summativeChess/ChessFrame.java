@@ -538,20 +538,10 @@ public class ChessFrame extends JFrame implements ActionListener {
 		} else if (replayRunner != null && !replayRunner.stopLoop) {
 			// Do nothing if playing
 		}
-		// Buttons, will not work if its during an ai turn
-		else if (e.getSource() instanceof SquareButton && !board.isEndOfGame()) {
-			if (board.isWhiteMove()) {
-				if (board.isWhiteAI()) {
-					return;
-				}
-			} else {
-				if (board.isBlackAI()) {
-					return;
-				}
-			}
+		// Board buttons: the controller decides if the click counts
+		else if (e.getSource() instanceof SquareButton) {
 			SquareButton btn = (SquareButton) e.getSource();
-			Square square = btn.getSquare();
-			controller.squareClicked(square); // Update game data
+			controller.squareClicked(btn.getSquare());
 			updateBoard();
 		}
 	}

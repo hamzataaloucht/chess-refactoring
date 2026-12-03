@@ -75,6 +75,24 @@ class GameControllerTest extends BoardTestBase {
         assertSame(pawn, pieceAt(5, 2));
     }
 
+    @Test
+    void clicksAreIgnoredDuringTheComputersTurn() {
+        board.setWhiteAI(true);
+
+        click(5, 2);
+
+        assertNull(board.getSelectedSquare());
+    }
+
+    @Test
+    void clicksAreIgnoredWhenTheGameIsOver() {
+        board.setEndOfGame(true);
+
+        click(5, 2);
+
+        assertNull(board.getSelectedSquare());
+    }
+
     private void click(int h, int v) {
         controller.squareClicked(board.getSquare(h, v));
     }
