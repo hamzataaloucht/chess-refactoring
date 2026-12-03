@@ -4,13 +4,22 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
  * What happens when the player clicks on squares: selecting a piece, moving it,
- * changing or cancelling the selection.
+ * changing or cancelling the selection. The clicks go through the GameController,
+ * like they do in the game window.
  */
-class BoardClickTest extends BoardTestBase {
+class GameControllerTest extends BoardTestBase {
+
+    private GameController controller;
+
+    @BeforeEach
+    void createController() {
+        controller = new GameController(board);
+    }
 
     @Test
     void clickingOwnPieceSelectsIt() {
@@ -67,6 +76,6 @@ class BoardClickTest extends BoardTestBase {
     }
 
     private void click(int h, int v) {
-        board.getSquare(h, v).onClick(board);
+        controller.squareClicked(board.getSquare(h, v));
     }
 }
