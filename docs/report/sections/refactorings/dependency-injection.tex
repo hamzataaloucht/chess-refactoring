@@ -1,2 +1,36 @@
 \subsection{Dependency injection: removing the singletons}
-% Owner: Yahya
+
+\paragraph{The problem.}
+\texttt{Board} and \texttt{ChessFrame} were global singletons: any class could call \texttt{Board.getBoard()} or \texttt{ChessFrame.getChessFrame()} to reach them (smells M1 and U4). The dependencies were hidden inside the methods, so the class diagram did not show who uses the board. It also broke our tests: all tests shared one board, so a test could fail or pass depending on what the test before it left on the board. This happened in CI, where \texttt{BoardSmokeTest} failed only when it ran after another test.
+
+\paragraph{What we changed.}
+We removed both singletons and passed the objects in instead (constructor and parameter injection):
+\begin{itemize}
+  \item \texttt{main} is now the only place that creates the long-lived objects, and it connects them. This is the \emph{composition root}.
+  \item Classes that keep the board receive it in their constructor: \texttt{ChessFrame}, \texttt{AIMove}, \texttt{Replay}, \texttt{SettingsFrame}, and later \texttt{GameController}.
+  \item Methods that only need the board for one call receive it as a parameter, for example \texttt{Figure.getAllMoves(filter, board)} and \texttt{new Move(line, board)}.
+  \item The \texttt{endOfGame} flag of the board became private, with a getter and a setter. It is \texttt{volatile} because the computer player reads it from its own thread.
+\end{itemize}
+
+\begin{lstlisting}[language=Java, caption={Before: any class reaches the global board}]
+Board board = Board.getBoard();
+ChessFrame.getChessFrame().updateBoard();
+\end{lstlisting}
+
+\begin{lstlisting}[language=Java, caption={After: main creates the objects and passes them in}]
+public static void main(String[] args) {
+    Board board = new Board();
+    Settings options = new Settings();
+    GameController controller = new GameController(board);
+    ChessFrame frame = new ChessFrame(board, options, controller);
+}
+\end{lstlisting}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.85\linewidth]{../uml/dependency-injection.png}
+  \caption{The composition root. Every dependency is now visible in a constructor.}
+\end{figure}
+
+\paragraph{Tests.}
+Every test now creates its own board in \texttt{BoardTestBase}, so the tests no longer depend on their order, and the CI failure is gone. All tests passed before and after the change. Dependency injection is also what made the later patterns testable: the controller, the computer player and the undo tests all work on a board created by the test.

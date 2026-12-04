@@ -1,2 +1,37 @@
 \subsection{Splitting the window}
-% Owner: Yahya (SoundPlayer, NewGamePanel, settings, piece icons)
+
+\paragraph{The problem.}
+\texttt{ChessFrame} did everything: it built the window, played the sounds, held the settings and created the new-game form in one method of about 250 lines (smells U1, U2 and U7). The settings were \texttt{static} fields of \texttt{SettingsFrame}, readable and writable from anywhere (U5). The pieces loaded their own images: \texttt{Figure.getFigureIcon()} read the theme from \texttt{SettingsFrame}, so the chess model depended on Swing and on the settings window.
+
+\paragraph{What we changed.}
+We took one job at a time out of the window, each in its own class:
+\begin{itemize}
+  \item \texttt{NewGamePanel}: the new-game form (players, computer difficulty, timer), out of the long constructor method.
+  \item \texttt{SoundPlayer}: the sounds. It is an observer of the board (see the Observer section), so the window does not play sounds itself.
+  \item \texttt{Settings}: one object with the four settings (highlight, sound, board rotation, theme) and \texttt{reset()}. It is created in \texttt{main} and passed to the classes that read it: the window, the settings window, \texttt{SoundPlayer}, \texttt{SquareButton} and \texttt{PieceIcons}.
+  \item \texttt{PieceIcons}: finds the image for a piece in the current theme and keeps each image after loading it once. \texttt{Figure} lost its icon field, its static \texttt{themeChanged} flag and every Swing import, so the model no longer knows about the window.
+\end{itemize}
+
+\begin{lstlisting}[language=Java, caption={Before: a static setting, read by the model}]
+// SettingsFrame
+private static String theme = "Classic";
+public static String getTheme() { return theme; }
+// Figure
+String filename = "/summativeChess/img/" + SettingsFrame.getTheme().toLowerCase() + "/";
+\end{lstlisting}
+
+\begin{lstlisting}[language=Java, caption={After: the view asks PieceIcons, which reads the Settings object}]
+ImageIcon iconFor(Figure piece) {
+    String theme = options.getTheme().toLowerCase(Locale.ROOT);
+    String color = piece.isWhiteFigure() ? "w" : "b";
+    String path = "/summativeChess/img/" + theme + "/" + color
+                  + piece.getCode().toLowerCase(Locale.ROOT) + ".png";
+    return iconsByPath.computeIfAbsent(path, key -> new ImageIcon(PieceIcons.class.getResource(key)));
+}
+\end{lstlisting}
+
+\paragraph{Tests.}
+These classes are mostly Swing code, which our unit tests do not cover, so they are checked by running the game: changing the theme, turning sounds and highlights on and off, rotating the board and starting new games. All the model tests passed after each step, which shows the model did not change.
+
+\paragraph{Why this matters.}
+Each class now has one reason to change. Because the settings are an object and not static fields, two games could run with different settings, and a test could create its own settings. Because the model no longer imports Swing, the rules of chess can be reused without the window.
