@@ -66,6 +66,37 @@ public class GameController {
 		}
 	}
 
+	/**
+	 * Takes back moves until it is a human player's turn again. Against the computer this
+	 * undoes the computer's answer and the player's own move. Does nothing while the computer
+	 * is playing, or when no human move was played yet.
+	 */
+	public void undo() {
+		if (!board.isEndOfGame() && isComputerTurn()) {
+			return;
+		}
+		if (!hasHumanMove()) {
+			return;
+		}
+		Move undone;
+		do {
+			undone = board.undoLastMove();
+		} while (undone != null && playedByComputer(undone));
+	}
+
+	private boolean hasHumanMove() {
+		for (Move move : board.getMoveHistory()) {
+			if (!playedByComputer(move)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private boolean playedByComputer(Move move) {
+		return move.getFigure().isWhiteFigure() ? board.isWhiteAI() : board.isBlackAI();
+	}
+
 	/** True when the side to move is played by the computer. */
 	boolean isComputerTurn() {
 		return board.isWhiteMove() ? board.isWhiteAI() : board.isBlackAI();

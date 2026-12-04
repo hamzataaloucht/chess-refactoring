@@ -101,6 +101,16 @@ class GameEventsTest extends BoardTestBase {
         assertTrue(listener.events.isEmpty());
     }
 
+    @Test
+    void undoAnnouncesTheChangedBoardAndTheTurn() {
+        board.performMove(moveTo(pieceAt(5, 2), 5, 4));
+        listener.events.clear();
+
+        board.undoLastMove();
+
+        assertEquals(List.of("boardChanged", "turn:white"), listener.events);
+    }
+
     private Move moveTo(Figure figure, int h, int v) {
         for (Move move : figure.getAllMoves(MoveFilter.VALID_MOVES, board)) {
             if (move.getDestination() == board.getSquare(h, v)) {

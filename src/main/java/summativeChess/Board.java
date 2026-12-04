@@ -149,6 +149,7 @@ public class Board {
 
 	/**
 	 * Takes back the last move played (Command pattern). It does not start the computer's turn.
+	 * The listeners are told that the board and the side to move changed.
 	 *
 	 * @return the move that was taken back, or null if no move was played
 	 */
@@ -162,6 +163,8 @@ public class Board {
 		selectedSquare = null;
 		resetAllValidMoves();
 		fireBoardChanged();
+		// The side to move changed back: the window turns the board if rotation is on
+		fireTurnChanged(whiteMove);
 		return command.getMove();
 	}
 
