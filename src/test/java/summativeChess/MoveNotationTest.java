@@ -75,9 +75,8 @@ class MoveNotationTest extends BoardTestBase {
         Move readBack = new Move(saved, board);
         assertTrue(readBack.isCheck());
         assertSame(board.getSquare(1, 8), readBack.getDestination());
-        // Known bug in the original code, kept as it is: when a line ends with "+" or "#",
-        // the move type is not read back (it should be MOVE).
-        assertEquals(MoveType.ALLIED_ATTACK, readBack.getTypeOfTurn());
+        // The original code lost the move type when a line ended with "+" or "#"
+        assertEquals(MoveType.MOVE, readBack.getTypeOfTurn());
     }
 
     private Move moveTo(Figure figure, int h, int v) {

@@ -116,17 +116,14 @@ public class Move {
 			destination = board.getSquare(h, v);
 		}
 
-		// Setting type of turns (only 1 at a time)
-		if (line.charAt(line.length() - 1) == '#') {
-			checkmate = true;
-		} else if (line.charAt(line.length() - 1) == '+') {
-			check = true;
-		} else if (line.charAt(line.length() - 1) == '=') {
-			stalemate = true;
-		} else if (destination.getFigure() != null) {
-			typeOfTurn = MoveType.ATTACK;
-		} else if (typeOfTurn != MoveType.CASTLE_LEFT && typeOfTurn != MoveType.CASTLE_RIGHT) {
-			typeOfTurn = MoveType.MOVE;
+		// The last character tells if the move gave checkmate, check or stalemate
+		char last = line.charAt(line.length() - 1);
+		checkmate = last == '#';
+		check = last == '+';
+		stalemate = last == '=';
+		// The type of move is read separately, so a move that gives check keeps its type
+		if (typeOfTurn != MoveType.CASTLE_LEFT && typeOfTurn != MoveType.CASTLE_RIGHT) {
+			typeOfTurn = destination.getFigure() != null ? MoveType.ATTACK : MoveType.MOVE;
 		}
 
 		// Setting figure, turn, eaten figure if any
