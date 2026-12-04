@@ -1,7 +1,7 @@
 # CK metrics
 
 Measured with the CK tool (github.com/mauricioaniche/ck) on `src/main/java`.
-Raw data: `before.csv` (original code, 29 Nov 2026). The same tool will be used for `after.csv`.
+Raw data: `before.csv` (original code, 29 Nov 2026) and `after.csv` (refactored code, 4 Dec 2026), both measured with the same tool and settings.
 
 - WMC: sum of the complexity of a class's methods. High = the class does too much.
 - CBO: number of other classes a class depends on. High = hard to change alone.
@@ -37,3 +37,30 @@ Whole project: 19 classes, 2357 lines of code.
 - More classes overall, each one smaller and simpler.
 
 Note: LCOM is also high for classes made mostly of getters and setters (Move, Player), because each getter uses a different field. We compare these classes with care.
+
+## After the refactoring: main classes
+
+| Class | WMC | CBO | LCOM | LOC |
+|-------|-----|-----|------|-----|
+| ChessFrame | 113 -> 95 | 11 -> 19 | 125 -> 0 | 765 -> 612 |
+| Board | 110 -> 115 | 11 -> 11 | 265 -> 687 | 300 -> 328 |
+| AIMove | 69 -> 19 | 9 -> 9 | 13 -> 0 | 199 -> 63 |
+| Move | 66 -> 66 | 5 -> 6 | 122 -> 122 | 232 -> 223 |
+| Square | 61 -> 17 | 10 -> 3 | 16 -> 9 | 118 -> 49 |
+| Figure | 34 -> 26 | 5 -> 5 | 83 -> 62 | 115 -> 76 |
+| SquareButton | 28 -> 28 | 6 -> 7 | 0 -> 0 | 81 -> 83 |
+| SettingsFrame | 27 -> 19 | 3 -> 4 | 0 -> 0 | 162 -> 136 |
+| PromotionDialog | 7 -> 6 | 8 -> 4 | 0 -> 0 | 64 -> 65 |
+
+New classes with the most code: WeightedMoveEvaluator (WMC 53, 137 lines), GameController (WMC 30, 83 lines), MoveCommand (WMC 8, 48 lines).
+
+Whole project: 19 -> 41 classes, interfaces and enums; 2357 -> 2662 lines of code.
+Average per class: WMC 30.4 -> 15.8, CBO 5.1 -> 3.8, LOC 124 -> 65.
+
+## What happened
+
+- As expected, the classes got smaller and simpler on average, and Square and AIMove improved the most.
+- Square: CBO 10 -> 3, because it no longer creates pieces or handles clicks.
+- ChessFrame: less complex and 150 lines shorter, but its CBO went up (11 -> 19): it now creates and connects the new classes that took its jobs.
+- Board: LCOM went up (265 -> 687) and WMC slightly (110 -> 115). It gained the listener methods (Observer) and the undo history (Command), many small methods that each use one field. Splitting Board would be the next step.
+- Move changed little (its constants became enums and it receives the board as a parameter), so its numbers barely moved.
