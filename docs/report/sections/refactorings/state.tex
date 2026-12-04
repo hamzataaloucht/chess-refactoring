@@ -1,2 +1,51 @@
 \subsection{State: game phases}
-% Owner: Yahya
+
+\paragraph{The problem.}
+What the board does with a click depends on the phase of the game: during a human's turn a click selects or moves a piece, during the computer's turn and after the end of the game it must do nothing. The original code expressed this with flags checked in many places (\texttt{endOfGame}, \texttt{isWhiteAI()} with \texttt{isWhiteMove()}), in the window and in the model (smell M14). Adding undo made it worse: undo is allowed after the end of the game, but not while the computer is thinking, so the same checks would have been written a third time.
+
+\paragraph{What we changed.}
+We applied the \textbf{State} pattern in the \texttt{GameController}. The interface \texttt{GameState} has one method per user action, \texttt{squareClicked} and \texttt{undo}, and each phase of the game is a class:
+\begin{itemize}
+  \item \texttt{HumanTurnState}: clicks select and move pieces, undo takes moves back;
+  \item \texttt{ComputerTurnState}: clicks and undo are ignored until the computer has played;
+  \item \texttt{GameOverState}: clicks are ignored, but undo is allowed, so a player can take back the move that lost.
+\end{itemize}
+The controller no longer contains any \texttt{if} on the phase. It asks the current state:
+
+\begin{lstlisting}[language=Java, caption={The controller only delegates to the current state}]
+public void squareClicked(Square square) {
+    currentState().squareClicked(this, square);
+}
+
+GameState currentState() {
+    if (board.isEndOfGame()) { return gameOver; }
+    if (isComputerTurn()) { return computerTurn; }
+    return humanTurn;
+}
+\end{lstlisting}
+
+\paragraph{Roles in the pattern.}
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Role & Our class \\
+\midrule
+Context & \texttt{GameController} \\
+State (interface) & \texttt{GameState} \\
+Concrete states & \texttt{HumanTurnState}, \texttt{ComputerTurnState}, \\
+ & \texttt{GameOverState} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\linewidth]{../uml/state.png}
+  \caption{The State design.}
+\end{figure}
+
+\paragraph{Tests.}
+The click and undo tests of the controller pass without changes. \texttt{GameStateTest} checks that a game starts in the human's turn, that it is the computer's turn when the side to move is a computer, that checkmate gives the game-over state, that pieces cannot be moved after it, and that the last move can still be taken back, which brings the game back to the human's turn.
+
+\paragraph{Why the state is worked out each time.}
+In the usual form of the pattern, each state object sets the next state. Here the controller works out the current state from the board each time it is needed. The phase can change in places the controller does not see: the computer plays on its own thread, and a new game or a loaded game resets the board. With a stored state these would need extra code to keep it up to date, and a forgotten case would leave the board frozen; a state worked out from the board can never be out of date. The behaviour of each phase is still in its own class, which is the point of the pattern. The replay of a saved game is still checked in the window; it could become a fourth state.
