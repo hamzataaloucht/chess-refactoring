@@ -15,8 +15,8 @@ public class GameController {
 	}
 
 	/**
-	 * Selects, unselects or moves a piece, depending on what is already selected.
-	 * The click is ignored when the game is over or when it is the computer's turn.
+	 * Handles a click on a square. The click is ignored when the game is over or when it is
+	 * the computer's turn.
 	 *
 	 * @param square the square the player clicked
 	 */
@@ -25,6 +25,15 @@ public class GameController {
 		if (board.isEndOfGame() || isComputerTurn()) {
 			return;
 		}
+		selectOrMove(square);
+	}
+
+	/**
+	 * Selects, unselects or moves a piece, depending on what is already selected.
+	 *
+	 * @param square the square the player clicked
+	 */
+	void selectOrMove(Square square) {
 		// The piece on the clicked square
 		Figure figure = square.getFigure();
 
@@ -75,6 +84,11 @@ public class GameController {
 		if (!board.isEndOfGame() && isComputerTurn()) {
 			return;
 		}
+		takeBackToHumanTurn();
+	}
+
+	/** Takes back moves until the last move taken back was played by a human. */
+	void takeBackToHumanTurn() {
 		if (!hasHumanMove()) {
 			return;
 		}
