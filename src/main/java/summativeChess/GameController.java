@@ -5,27 +5,44 @@ package summativeChess;
  * The window (the view) only draws the board and passes the clicks here; this class decides
  * what a click means and changes the Board (the model). The code comes from Square.onClick,
  * so a Square is now only a piece of data again.
+ *
+ * What a click or an undo does depends on the phase of the game, which is a GameState object
+ * (State pattern).
  */
 public class GameController {
 
 	private final Board board;
+
+	// The phases of the game (State pattern)
+	private final GameState humanTurn = new HumanTurnState();
+	private final GameState computerTurn = new ComputerTurnState();
+	private final GameState gameOver = new GameOverState();
 
 	public GameController(Board board) {
 		this.board = board;
 	}
 
 	/**
-	 * Handles a click on a square. The click is ignored when the game is over or when it is
-	 * the computer's turn.
+	 * The current phase of the game. It is worked out from the board each time, so it is never
+	 * out of date, also after a new game or a loaded game.
+	 */
+	GameState currentState() {
+		if (board.isEndOfGame()) {
+			return gameOver;
+		}
+		if (isComputerTurn()) {
+			return computerTurn;
+		}
+		return humanTurn;
+	}
+
+	/**
+	 * Handles a click on a square; the current state decides what it does.
 	 *
 	 * @param square the square the player clicked
 	 */
 	public void squareClicked(Square square) {
-		// Clicks do nothing when the game is over or when the computer is playing
-		if (board.isEndOfGame() || isComputerTurn()) {
-			return;
-		}
-		selectOrMove(square);
+		currentState().squareClicked(this, square);
 	}
 
 	/**
@@ -76,18 +93,18 @@ public class GameController {
 	}
 
 	/**
-	 * Takes back moves until it is a human player's turn again. Against the computer this
-	 * undoes the computer's answer and the player's own move. Does nothing while the computer
-	 * is playing, or when no human move was played yet.
+	 * Takes back moves until it is a human player's turn again; the current state decides if
+	 * this is allowed. Against the computer this undoes the computer's answer and the player's
+	 * own move.
 	 */
 	public void undo() {
-		if (!board.isEndOfGame() && isComputerTurn()) {
-			return;
-		}
-		takeBackToHumanTurn();
+		currentState().undo(this);
 	}
 
-	/** Takes back moves until the last move taken back was played by a human. */
+	/**
+	 * Takes back moves until the last move taken back was played by a human. Does nothing when
+	 * no human move was played yet.
+	 */
 	void takeBackToHumanTurn() {
 		if (!hasHumanMove()) {
 			return;
