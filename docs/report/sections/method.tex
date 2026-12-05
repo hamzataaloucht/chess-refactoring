@@ -1,6 +1,18 @@
 \section{Method}
-% Owner: Hamza
-% - Tests first, then small refactorings
-% - One branch and one reviewed pull request per change
-% - Tools: Maven, JUnit 5, GitHub Actions, JaCoCo, CK, draw.io
-% - How we used LLMs
+
+\paragraph{Tests first, then small steps.}
+We did not change the model without tests to protect it; the window, which unit tests do not cover, was checked by playing the game. Before the first refactoring we wrote characterization tests: tests that record what the original game does (the starting position, how each piece moves, castling, check, checkmate, stalemate), without judging whether it is right. Before each refactoring we added the tests it needed, for example the tests of the computer's choices before the Strategy refactoring, or the click tests before the Controller. A refactoring was then done in small commits, and the tests passed after each one. When a test showed a bug in the original code, we first kept the behaviour and wrote the bug down in the test; we fixed it only at the end, as a separate change.
+
+\paragraph{From smells to patterns.}
+We started from the code smells found in the diagnosis, not from a list of patterns. For each smell we named the design principle it broke (for example the single-responsibility or the dependency-inversion principle) and chose the simplest change that fixed it. A design pattern was used only when the problem matched what the pattern is for; each section of the report explains why that pattern, and what we did not choose.
+
+\paragraph{Working as a team.}
+Each change had its own branch and its own pull request. One of us wrote it and the other reviewed it and merged it with a merge commit, so the history shows who wrote and who reviewed each change. Continuous integration ran all tests on every pull request. We split the work by area: the model, the computer player and the patterns around moves for Hamza; the build, the window, the controller and the game states for Yahya. Changes that touched the same files were planned in order, so that one waited for the other to be merged.
+
+\paragraph{Tools.}
+\begin{itemize}
+  \item Maven and JUnit 5 to build and test, GitHub Actions for continuous integration, JaCoCo for test coverage.
+  \item The CK tool for the metrics, run in the same way before and after.
+  \item draw.io for the diagrams of the original design and PlantUML for the diagrams of the patterns.
+  \item IntelliJ IDEA, git and the GitHub command line tool.
+\end{itemize}
