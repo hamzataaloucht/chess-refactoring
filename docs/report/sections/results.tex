@@ -56,3 +56,44 @@ SettingsFrame & 27 & 19 & 3 & 4 & 0 & 0 & 162 & 136 \\
   \item \texttt{Board} became slightly more complex (WMC 110 to 115) and its LCOM went from 265 to 687. The board gained the Observer methods (add and remove a listener, one method per event) and the undo history. These are many small methods that each use one field, and LCOM counts every pair of methods that share no field, so it grows fast with the number of methods. The board is still the class with the most jobs: the rules, the game flow and now the history. Splitting it into a rules class and a game class would be the next refactoring.
   \item \texttt{Move} barely changed: its constants became enums and it receives the board as a parameter. It is mostly getters and setters, which gives it a high LCOM, and we did not refactor it further.
 \end{itemize}
+
+\subsection{Tests and coverage}
+
+At the start the project had no tests. At the end it has 80 JUnit tests, which run on every push and pull request. We measured the line coverage with JaCoCo before the first refactoring and again at the end:
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Line coverage & Before & After \\
+\midrule
+Whole project & 24\% & 39\% \\
+Model (rules, pieces, moves, computer player, controller) & 66\% & 86\% \\
+Window (Swing classes) & 1\% & 0\% \\
+\midrule
+\texttt{Board} & 76\% & 86\% \\
+\texttt{Figure} & 79\% & 98\% \\
+\texttt{Move} & 34\% & 74\% \\
+\texttt{AIMove} & 0\% & 63\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The model is now well covered. Most of the new tests were only possible after the refactorings: the computer player can be tested with a fake evaluator (Strategy), the controller and the game states without a window (Controller, State), and undo on any position (Command). The window is still not covered by unit tests; it is checked by playing the game by hand.
+
+The tests also found a bug in the original code: a saved move that gave check or checkmate was read back without its type. We first recorded the bug in a test, and fixed it at the end.
+
+\subsection{Final design}
+
+The two diagrams below show the final design, with the role each class plays in a design pattern.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{../uml/after-model.png}
+  \caption{Final design of the model, the computer player and the controller.}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{../uml/after-ui.png}
+  \caption{Final design of the user interface.}
+\end{figure}
