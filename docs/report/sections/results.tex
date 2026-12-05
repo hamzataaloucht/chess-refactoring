@@ -1,5 +1,58 @@
 \section{Results}
-% Owner: Hamza
-% - CK metrics before and after
-% - Number of tests and coverage
-% - Final class diagram with design-pattern roles
+
+We measured the code again at the end, with the same CK tool and the same settings as at the start. The raw data is in \texttt{docs/metrics/before.csv} and \texttt{docs/metrics/after.csv}.
+
+\subsection{The whole project}
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+ & Before & After \\
+\midrule
+Classes, interfaces and enums & 19 & 41 \\
+Lines of code & 2357 & 2662 \\
+Average lines of code per class & 124 & 65 \\
+Average WMC per class & 30.4 & 15.8 \\
+Median WMC per class & 16 & 6 \\
+Average CBO per class & 5.1 & 3.8 \\
+Classes with WMC above 50 & 5 & 4 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The project has about 13\% more lines but more than twice as many classes, so the average class is half the size and half as complex. This is what the refactorings aimed for: each job moved into a small class of its own (the observers, the factory, the commands, the states, the evaluator, the settings).
+
+\subsection{The classes we changed most}
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{WMC} & \multicolumn{2}{c}{CBO} & \multicolumn{2}{c}{LCOM} & \multicolumn{2}{c}{LOC} \\
+Class & before & after & before & after & before & after & before & after \\
+\midrule
+ChessFrame & 113 & 95 & 11 & 19 & 125 & 0 & 765 & 612 \\
+Board & 110 & 115 & 11 & 11 & 265 & 687 & 300 & 328 \\
+AIMove & 69 & 19 & 9 & 9 & 13 & 0 & 199 & 63 \\
+Move & 66 & 66 & 5 & 6 & 122 & 122 & 232 & 223 \\
+Square & 61 & 17 & 10 & 3 & 16 & 9 & 118 & 49 \\
+Figure & 34 & 26 & 5 & 5 & 83 & 62 & 115 & 76 \\
+SettingsFrame & 27 & 19 & 3 & 4 & 0 & 0 & 162 & 136 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{What improved.}
+\begin{itemize}
+  \item \texttt{Square} is the clearest result: WMC from 61 to 17 and CBO from 10 to 3. It no longer creates pieces (Factory) or handles clicks (Controller), so it is only data again.
+  \item \texttt{AIMove} went from WMC 69 to 19 and from 199 to 63 lines. The scoring moved to \texttt{WeightedMoveEvaluator} (WMC 53), behind the \texttt{MoveEvaluator} interface (Strategy).
+  \item \texttt{Figure} lost its icon code and the line-walking code of the sliding pieces (WMC 34 to 26, LOC 115 to 76).
+  \item \texttt{ChessFrame} lost 150 lines and became less complex (WMC 113 to 95): the sounds, the new-game form, the settings and the click logic left it.
+\end{itemize}
+
+\paragraph{What did not improve, and why.}
+\begin{itemize}
+  \item The CBO of \texttt{ChessFrame} went up, from 11 to 19. The jobs that left the window went into new small classes (\texttt{Settings}, \texttt{GameController}, \texttt{PieceIcons}, \texttt{SoundPlayer}, \texttt{NewGamePanel}), and the window still creates or receives them and connects them, so each one counts as a dependency. The window is simpler, but it knows more classes; a separate class that builds the window would lower this number.
+  \item \texttt{Board} became slightly more complex (WMC 110 to 115) and its LCOM went from 265 to 687. The board gained the Observer methods (add and remove a listener, one method per event) and the undo history. These are many small methods that each use one field, and LCOM counts every pair of methods that share no field, so it grows fast with the number of methods. The board is still the class with the most jobs: the rules, the game flow and now the history. Splitting it into a rules class and a game class would be the next refactoring.
+  \item \texttt{Move} barely changed: its constants became enums and it receives the board as a parameter. It is mostly getters and setters, which gives it a high LCOM, and we did not refactor it further.
+\end{itemize}
