@@ -1,5 +1,20 @@
 \section{Introduction}
-% Owner: Yahya
-% - The original game (Dennis Krasnov) and what it does
-% - Why it needed refactoring
-% - Our goal: better design, same behaviour, every change tested
+
+\paragraph{The game.}
+We refactored a desktop chess game written in Java with Swing by Dennis Krasnov as a school project (\texttt{github.com/Dennis-Krasnov/Chess}). Two people can play against each other, or a player can play against the computer at four levels of difficulty. The game highlights the legal moves, has an optional timer, several themes for the pieces, and can save a game to a file and replay it later.
+
+\paragraph{Why it needed refactoring.}
+The game works, but its design makes it hard to change:
+\begin{itemize}
+  \item the board and the window were global singletons that every class could reach;
+  \item the rules of chess called the window directly, to play sounds, show the winner or open the promotion dialog;
+  \item one window class of 765 lines did almost everything, with one method of about 250 lines;
+  \item the same code was repeated in several places, for example for creating pieces or for the moves of the rook, the bishop and the queen;
+  \item there was no build tool and not a single test, so any change could break the game without anyone noticing.
+\end{itemize}
+
+\paragraph{Our goal.}
+Our goal was to improve the design without changing what the game does. Every change had to keep the game behaving the same, and every change had to be checked by tests. We used design patterns where they fitted a real problem in the code, not to have as many patterns as possible. In the end we used eight: Observer, Simple Factory, Dependency Injection, Model-View-Controller, Template Method, Strategy, Command and State, together with smaller refactorings such as enums and a settings object.
+
+\paragraph{This report.}
+The Method section explains how we worked. The Diagnosis section shows the problems we found in the original code. The Refactorings section describes each change: the problem, what we changed, the pattern and the tests. The Results section compares the metrics and the test coverage before and after, and the last sections discuss the limits of our work and conclude.

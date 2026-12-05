@@ -1,3 +1,14 @@
 \section{Conclusion}
-% Owner: Yahya
-% - What improved, what we learned, future work
+
+We took a working but tangled Java chess game and gave it a cleaner design while keeping its behaviour. The two global singletons are gone, the rules no longer call the window, and each job that was mixed into a large class now has a class of its own. Eight design patterns each answer a problem we found in the diagnosis: Observer, Simple Factory, Dependency Injection, Model-View-Controller, Template Method, Strategy, Command and State. The average class is half as large and half as complex as before, the project went from no tests to 80, and the model's line coverage went from 66\% to 86\%. The tests also found a bug in the original code, which we fixed at the end. Undo is the one new feature: the Command pattern made it a few lines of code.
+
+\paragraph{What we learned.}
+\begin{itemize}
+  \item Tests come first. Without the characterization tests we could not have changed the code with confidence, and some refactorings, such as dependency injection, were needed before the code could be tested at all.
+  \item Small steps are easier to review and to undo. Pull requests of two or three small commits were quick to review; the changes that touched the same file at the same time were the only ones that caused merge conflicts.
+  \item A pattern is worth it only for a real problem. Some patterns we considered would have added classes without making the code easier to change, so we did not use them.
+  \item Metrics need to be read with care. Some numbers got worse for good reasons, for example the coupling of the window after dependency injection, and LCOM grows quickly with many small methods.
+\end{itemize}
+
+\paragraph{Future work.}
+The next steps would be to split \texttt{Board} into rules and game flow, to move the menu actions into the controller, to add the replay as a game state, and to cover the window with tests. On the feature side, en passant and a computer player that looks further ahead would now be easier to add, because the rules, the moves and the scoring are separate.
