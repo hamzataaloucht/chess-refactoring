@@ -79,6 +79,40 @@ class MoveNotationTest extends BoardTestBase {
         assertEquals(MoveType.MOVE, readBack.getTypeOfTurn());
     }
 
+    @Test
+    void captureThatGivesCheckIsReadBackAsACapture() {
+        clearBoard();
+        place(new King(false), 5, 8);
+        place(new King(true), 1, 1);
+        Figure rook = place(new Rook(true), 5, 2);
+        Figure pawn = place(new Pawn(false), 5, 6);
+
+        Move readBack = new Move(" 1: R e2-e6+", board);
+
+        assertTrue(readBack.isCheck());
+        assertSame(rook, readBack.getFigure());
+        assertSame(pawn, readBack.getEatenFigure());
+        assertEquals(MoveType.ATTACK, readBack.getTypeOfTurn());
+    }
+
+    @Test
+    void checkmateIsSavedWithAHashAndReadBack() {
+        clearBoard();
+        place(new King(true), 7, 1);
+        Figure rook = place(new Rook(true), 1, 1);
+        place(new King(false), 7, 8);
+        place(new Pawn(false), 6, 7);
+        place(new Pawn(false), 7, 7);
+        place(new Pawn(false), 8, 7);
+
+        String saved = moveTo(rook, 1, 8).toString();
+        assertEquals(" 1: R a1-a8#", saved);
+
+        Move readBack = new Move(saved, board);
+        assertTrue(readBack.isCheckmate());
+        assertEquals(MoveType.MOVE, readBack.getTypeOfTurn());
+    }
+
     private Move moveTo(Figure figure, int h, int v) {
         for (Move move : figure.getAllMoves(MoveFilter.VALID_MOVES, board)) {
             if (move.getDestination() == board.getSquare(h, v)) {
