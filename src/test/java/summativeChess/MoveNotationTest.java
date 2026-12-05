@@ -75,9 +75,42 @@ class MoveNotationTest extends BoardTestBase {
         Move readBack = new Move(saved, board);
         assertTrue(readBack.isCheck());
         assertSame(board.getSquare(1, 8), readBack.getDestination());
-        // Known bug in the original code, kept as it is: when a line ends with "+" or "#",
-        // the move type is not read back (it should be MOVE).
-        assertEquals(MoveType.ALLIED_ATTACK, readBack.getTypeOfTurn());
+        // The original code lost the move type when a line ended with "+" or "#"
+        assertEquals(MoveType.MOVE, readBack.getTypeOfTurn());
+    }
+
+    @Test
+    void captureThatGivesCheckIsReadBackAsACapture() {
+        clearBoard();
+        place(new King(false), 5, 8);
+        place(new King(true), 1, 1);
+        Figure rook = place(new Rook(true), 5, 2);
+        Figure pawn = place(new Pawn(false), 5, 6);
+
+        Move readBack = new Move(" 1: R e2-e6+", board);
+
+        assertTrue(readBack.isCheck());
+        assertSame(rook, readBack.getFigure());
+        assertSame(pawn, readBack.getEatenFigure());
+        assertEquals(MoveType.ATTACK, readBack.getTypeOfTurn());
+    }
+
+    @Test
+    void checkmateIsSavedWithAHashAndReadBack() {
+        clearBoard();
+        place(new King(true), 7, 1);
+        Figure rook = place(new Rook(true), 1, 1);
+        place(new King(false), 7, 8);
+        place(new Pawn(false), 6, 7);
+        place(new Pawn(false), 7, 7);
+        place(new Pawn(false), 8, 7);
+
+        String saved = moveTo(rook, 1, 8).toString();
+        assertEquals(" 1: R a1-a8#", saved);
+
+        Move readBack = new Move(saved, board);
+        assertTrue(readBack.isCheckmate());
+        assertEquals(MoveType.MOVE, readBack.getTypeOfTurn());
     }
 
     private Move moveTo(Figure figure, int h, int v) {
