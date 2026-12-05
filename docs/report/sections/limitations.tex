@@ -1,4 +1,21 @@
 \section{Trade-offs and limitations}
-% Owner: Yahya
-% - Patterns we considered and did not use, and why
-% - What we did not fix (en passant, AI strength, low-priority smells)
+
+\subsection{Patterns we considered and did not use}
+
+\begin{itemize}
+  \item \textbf{Memento for undo.} A memento could save a copy of the whole board before each move. We chose Command instead: each move already knows what it changed, so it only needs to remember a few values (whose turn it was, whether the piece had moved). Copying 64 squares at every move, also during the computer's search, would cost more for no gain.
+  \item \textbf{Strategy for the movement of the pieces.} Each piece could have received a ``movement'' object. The rook, the bishop and the queen only differ in their directions, and a piece never changes how it moves, so Template Method with a list of directions was simpler.
+  \item \textbf{Abstract Factory for the themes.} The themes only change the images of the pieces. A \texttt{PieceIcons} class that builds the image path from the theme name was enough; a factory per theme would have added classes without adding behaviour.
+  \item \textbf{One evaluator class per difficulty.} The four levels of the computer use the same scoring and only differ in their weights, so one \texttt{WeightedMoveEvaluator} with a \texttt{Difficulty} enum replaced the arrays. Four classes would have repeated the same code.
+  \item \textbf{States that choose the next state.} In the usual form of the State pattern, each state sets the next one. Our controller works out the state from the board each time, because the phase also changes in places the controller does not see (the computer's thread, a new game, a loaded game).
+\end{itemize}
+
+\subsection{What we did not fix}
+
+\begin{itemize}
+  \item \textbf{\texttt{Board} still has several jobs.} It holds the rules, the game flow, the listeners and the undo history. Its LCOM went up (see Results). The next step would be to split it into a class for the rules and a class for the game.
+  \item \textbf{The window still handles the menus.} New game, save, open and replay are still in \texttt{ChessFrame}; only the clicks on the board and undo go through the controller. The window also depends on more classes than before, because it creates and connects them.
+  \item \textbf{Trial moves are still made by hand.} \texttt{Board.isMoveValid} moves one piece and puts it back to see if the king would be in check. It does not use \texttt{MoveCommand}, because it runs thousands of times while the computer thinks.
+  \item \textbf{The window has no unit tests.} The Swing classes are checked only by playing the game by hand.
+  \item \textbf{Game rules and strength.} En passant was never implemented in the original game, and the computer player only looks at one move at a time. Both are features, not design problems, so they were outside the scope of this refactoring.
+\end{itemize}
