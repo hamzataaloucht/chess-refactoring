@@ -1,0 +1,37 @@
+\section{Best practices}
+
+This section sums up how we applied each practice asked for the project, and points to the sections with the details.
+
+\paragraph{UML diagrams.}
+We drew the class diagrams of the original model and user interface before changing anything (Diagnosis), one diagram for each design pattern next to its refactoring, and two diagrams of the final design with the role of each class in a pattern (Results). The original design was drawn with draw.io and the patterns with PlantUML.
+
+\paragraph{SOLID principles.}
+\begin{itemize}
+  \item \textbf{Single responsibility.} Each job that was mixed into a large class got its own class: \texttt{SoundPlayer} plays the sounds, \texttt{NewGamePanel} builds the new-game form, \texttt{PieceIcons} loads the images, \texttt{Settings} holds the options, \texttt{GameController} handles the user's input, and \texttt{WeightedMoveEvaluator} scores the computer's moves.
+  \item \textbf{Open/closed.} New behaviour is added without changing existing classes: a new way of scoring moves is a new \texttt{MoveEvaluator}, a new sliding piece only lists its directions, a new phase of the game is a new \texttt{GameState}, and a new reaction to game events is a new \texttt{GameListener}.
+  \item \textbf{Liskov substitution.} Every subclass can be used where its parent is expected. \texttt{SlidingPieceTest} checks that the queen reaches exactly the squares of a rook and a bishop together, and \texttt{AIMove} works the same with the real evaluator and with a fake one in the tests.
+  \item \textbf{Interface segregation.} Our interfaces are small and each has one purpose: \texttt{MoveEvaluator} and \texttt{PromotionHandler} have one method, \texttt{GameCommand} and \texttt{GameState} have two.
+  \item \textbf{Dependency inversion.} The rules no longer depend on the window: \texttt{Board} only knows the \texttt{GameListener} and \texttt{PromotionHandler} interfaces, and \texttt{AIMove} only knows \texttt{MoveEvaluator}. The concrete classes are created in one place, \texttt{main}, and passed in (dependency injection).
+\end{itemize}
+
+\paragraph{Design patterns where they fit.}
+We used eight patterns, each for a problem found in the diagnosis: Observer, Simple Factory, Dependency Injection, Model-View-Controller, Template Method, Strategy, Command and State. Each refactoring section explains why the pattern fits, and the Trade-offs section lists the patterns we considered and did not use.
+
+\paragraph{Tests written first.}
+The original project had no tests. Before changing any code, we wrote characterization tests that record what the game does; this is how test-driven development applies to refactoring, where the behaviour must stay the same. Before each refactoring we added the tests it needed first, for example the tests of the computer's choices before Strategy and the click tests before the Controller, and they had to pass after every commit. New behaviour came with its tests: undo is covered by \texttt{UndoTest} and the controller and state tests. When a test showed a bug in the original code, the test recorded it first, and the fix came later with the test changed to the correct behaviour. The project now has 80 tests, and the line coverage of the model went from 66\% to 86\% (Results).
+
+\paragraph{Containerization.}
+A \texttt{Dockerfile} builds the game and runs all tests in a clean container, so the project builds the same way on any computer that has Docker. The final image contains only the Java runtime and the game. Because the game has a window, running it from the container needs access to a display; the README explains how.
+
+\paragraph{API.}
+The game is a desktop application with no network part, so a web API does not apply. Inside the program, the model has a clear interface that the window and the tests both use: \texttt{Board} for the rules, \texttt{GameController} for the user's actions, and \texttt{GameListener} for what happens in the game.
+
+\paragraph{CI/CD pipeline.}
+GitHub Actions builds the project and runs all tests on every push to \texttt{main} and on every pull request, writes the line coverage on the summary page of each run and keeps the full coverage report. A second job builds the Docker image. Every pull request was reviewed by the other team member before it was merged.
+
+\paragraph{Clean code.}
+\begin{itemize}
+  \item \textbf{Clear naming:} integer constants became enums (\texttt{MoveType}, \texttt{MoveFilter}, \texttt{Difficulty}), and names say what things are (\texttt{selectOrMove}, \texttt{takeBackToHumanTurn}); the typo \texttt{AGGESSIVE} is gone.
+  \item \textbf{Small focused functions:} long methods were split, for example the window's 250-line method and the controller's click and undo code.
+  \item \textbf{No duplication:} pieces are created in one place (\texttt{PieceFactory}), the line-walking code of the sliding pieces exists once (\texttt{SlidingPiece}), and unused code was removed.
+\end{itemize}
