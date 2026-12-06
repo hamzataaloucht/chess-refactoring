@@ -11,6 +11,8 @@ engineering course: same game, cleaner design, every step checked by tests.
 
 Made by Hamza Taaloucht and Yahya Talib.
 
+The report: [report.pdf](report.pdf) (LaTeX source in `docs/report`).
+
 ## Setup
 
 You need git, Java 17 and Maven 3.
