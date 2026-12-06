@@ -1,0 +1,6 @@
+target/
+docs/
+.git/
+.github/
+.idea/
+*.iml
