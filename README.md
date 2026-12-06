@@ -11,16 +11,45 @@ engineering course: same game, cleaner design, every step checked by tests.
 
 Made by Hamza Taaloucht and Yahya Talib.
 
-## Run it
+## Setup
 
-You need Java 17 and Maven.
+You need git, Java 17 and Maven 3.
 
+    git clone https://github.com/hamzataaloucht/chess-refactoring.git
+    cd chess-refactoring
     mvn package
     java -jar target/chess-refactoring-1.0.jar
 
-Run the tests only:
+`mvn package` compiles the game, runs all tests and builds the jar.
+Run only the tests with `mvn test`.
 
-    mvn test
+### With Docker
+
+    docker build -t chess-refactoring .
+
+This builds the game and runs all tests in a clean container, like the CI
+does. The game itself has a window, so to play it from Docker the container
+needs your screen. On Linux:
+
+    xhost +local:docker
+    docker run --rm -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix chess-refactoring
+
+On macOS and Windows, running the jar with Java is simpler.
+
+## Usage
+
+- **New game:** File > New. Type the players' names, tick White CPU or
+  Black CPU to let the computer play that side, choose its difficulty
+  (Passive, Aggressive, Easy or Medium) and an optional timer, then press Start.
+- **Move a piece:** click one of your pieces, then click a highlighted square.
+  Click the piece again to cancel. A pawn that reaches the last row opens a
+  window to choose its new piece.
+- **Undo:** Edit > Undo, or Ctrl+Z (Cmd+Z on a Mac). Against the CPU it takes
+  back your move and the CPU's answer.
+- **Settings:** Options > Settings to turn move highlighting, sounds and board
+  rotation on or off, and to change the theme of the pieces.
+- **Save and replay:** File > Save writes the game to a `.chess` file;
+  File > Open replays a saved game move by move.
 
 ## What we changed
 
