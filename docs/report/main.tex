@@ -15,6 +15,11 @@
 
 \begin{document}
     \maketitle
+
+    \begin{abstract}
+    We refactored a Java chess game written as a school project, with the goal of a cleaner design and exactly the same behaviour. We first added a Maven build, continuous integration and characterization tests, then studied the code for smells and measured it with the CK metrics. Each smell was then fixed in small, tested and reviewed steps. We used eight design patterns where they matched a real problem: Observer, Simple Factory, Dependency Injection, Model-View-Controller, Template Method, Strategy, Command and State. The average class became half as large and half as complex, the project went from no tests to 80, and the line coverage of the model rose from 66\% to 86\%. The report also discusses the metrics that got worse, the patterns we chose not to use, and what is left to improve.
+    \end{abstract}
+
     \tableofcontents
 
     \input{sections/introduction}
@@ -23,7 +28,6 @@
     \input{sections/refactorings}
     \input{sections/results}
     \input{sections/limitations}
-    \input{sections/contributions}
     \input{sections/conclusion}
 
 \end{document}
